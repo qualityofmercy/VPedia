@@ -1,0 +1,332 @@
+{
+  "plant_meta": {
+    "plant_name": "VPedia Precision Auto Components — Pune Plant 2",
+    "lines": 3,
+    "shift_current": "Shift B (14:00 - 22:00 IST)",
+    "ambient_noise_db": 81
+  },
+  "machines": [
+    {
+      "machine_id": "CNC-L3-02",
+      "name": "Makino V56i 5-Axis CNC Machining Center",
+      "line": "Line 3 — Precision Machining",
+      "status": "ALARM",
+      "active_alarm": "ALM-402",
+      "alarm_summary": "Spindle Thermal Overheat (>74°C) / Coolant Flow Variance",
+      "downtime_cost_per_min_inr": 2800,
+      "last_serviced": "2026-11-12"
+    },
+    {
+      "machine_id": "HYD-L2-01",
+      "name": "Schuler 400T Hydraulic Stamping Press",
+      "line": "Line 2 — Metal Forming",
+      "status": "DEGRADED",
+      "active_alarm": "HYD-118",
+      "alarm_summary": "Main Ram Pressure Drop (-18 bar during hold stroke)",
+      "downtime_cost_per_min_inr": 3200,
+      "last_serviced": "2026-11-04"
+    },
+    {
+      "machine_id": "PKG-L1-04",
+      "name": "Bosch Sigpack Automated Blister & Cartoner",
+      "line": "Line 1 — Final Packaging",
+      "status": "RUNNING",
+      "active_alarm": null,
+      "alarm_summary": "Nominal operation (mild web tension drift noticed in Shift A)",
+      "downtime_cost_per_min_inr": 1500,
+      "last_serviced": "2026-11-19"
+    }
+  ],
+  "technicians": [
+    {
+      "tech_id": "TECH-01",
+      "name": "Ramesh Verma",
+      "role": "Senior Mechanical & Hydraulics Tech",
+      "shift": "Shift B",
+      "languages": ["Hindi", "Hinglish", "Marathi", "English"],
+      "status": "AVAILABLE",
+      "assigned_line": "Line 3"
+    },
+    {
+      "tech_id": "TECH-02",
+      "name": "Karthik Sundaram",
+      "role": "CNC Spindle & Electrical Specialist",
+      "shift": "Shift B",
+      "languages": ["Tamil", "Tanglish", "English", "Hindi"],
+      "status": "AVAILABLE",
+      "assigned_line": "Line 2"
+    },
+    {
+      "tech_id": "TECH-03",
+      "name": "Priya Deshmukh",
+      "role": "PLC & Automation Engineer",
+      "shift": "Shift B",
+      "languages": ["Marathi", "Hindi", "Hinglish", "English"],
+      "status": "ON_FLOOR",
+      "assigned_line": "Line 1"
+    },
+    {
+      "tech_id": "TECH-04",
+      "name": "Suresh Yadav",
+      "role": "Utilities & Chiller Maintenance Tech",
+      "shift": "Shift A",
+      "languages": ["Hindi", "Hinglish"],
+      "status": "OFF_SHIFT",
+      "assigned_line": "Utilities"
+    }
+  ],
+  "spare_parts": [
+    {
+      "part_id": "PV-14",
+      "name": "Rexroth Proportional Coolant Flow Valve PV-14",
+      "category": "Hydraulics & Cooling",
+      "warehouse": "Store-B",
+      "bin_location": "Rack R4-C2",
+      "qty_available": 3,
+      "reorder_level": 2,
+      "unit_cost_inr": 14500,
+      "lead_time_days": 5,
+      "compatible_machines": ["CNC-L3-02"]
+    },
+    {
+      "part_id": "TS-402",
+      "name": "PT100 Spindle Bearing Thermal Sensor TS-402",
+      "category": "Sensors",
+      "warehouse": "Store-A",
+      "bin_location": "Drawer D2-08",
+      "qty_available": 6,
+      "reorder_level": 3,
+      "unit_cost_inr": 3200,
+      "lead_time_days": 2,
+      "compatible_machines": ["CNC-L3-02"]
+    },
+    {
+      "part_id": "FLT-CH09",
+      "name": "25-Micron Chiller Inline Mesh Filter Cartridge",
+      "category": "Consumables",
+      "warehouse": "Store-B",
+      "bin_location": "Rack R1-A4",
+      "qty_available": 11,
+      "reorder_level": 5,
+      "unit_cost_inr": 950,
+      "lead_time_days": 1,
+      "compatible_machines": ["CNC-L3-02", "HYD-L2-01"]
+    },
+    {
+      "part_id": "SEAL-HP40",
+      "name": "Viton Main Ram High-Pressure Seal Kit (400T)",
+      "category": "Hydraulics & Cooling",
+      "warehouse": "Store-B",
+      "bin_location": "Rack R6-B1",
+      "qty_available": 2,
+      "reorder_level": 2,
+      "unit_cost_inr": 22800,
+      "lead_time_days": 7,
+      "compatible_machines": ["HYD-L2-01"]
+    },
+    {
+      "part_id": "PRV-220",
+      "name": "Pilot Relief Valve Cartridge PRV-220 (315 bar)",
+      "category": "Hydraulics & Cooling",
+      "warehouse": "Store-B",
+      "bin_location": "Rack R5-D3",
+      "qty_available": 4,
+      "reorder_level": 2,
+      "unit_cost_inr": 9800,
+      "lead_time_days": 4,
+      "compatible_machines": ["HYD-L2-01"]
+    },
+    {
+      "part_id": "ENC-S12",
+      "name": "Sick Rotary Web Tension Encoder ENC-S12",
+      "category": "Automation & Drives",
+      "warehouse": "Store-A",
+      "bin_location": "Drawer D4-11",
+      "qty_available": 2,
+      "reorder_level": 1,
+      "unit_cost_inr": 18400,
+      "lead_time_days": 6,
+      "compatible_machines": ["PKG-L1-04"]
+    },
+    {
+      "part_id": "BLT-HTD5M",
+      "name": "Gates HTD-5M Timing Belt (Packaging Servo)",
+      "category": "Mechanical Drive",
+      "warehouse": "Store-A",
+      "bin_location": "Rack R2-B7",
+      "qty_available": 5,
+      "reorder_level": 2,
+      "unit_cost_inr": 2400,
+      "lead_time_days": 2,
+      "compatible_machines": ["PKG-L1-04"]
+    }
+  ],
+  "knowledge_documents": [
+    {
+      "doc_id": "SOP-CNC-402",
+      "source_type": "SOP",
+      "title": "Makino V56i OEM Manual — Spindle Overheat Alarm ALM-402 & Cooling Loop",
+      "language": "English",
+      "machine_ids": ["CNC-L3-02"],
+      "alarm_codes": ["ALM-402"],
+      "tags": ["spindle", "overheat", "coolant", "flow", "thermal", "valve", "PV-14", "chiller", "LOTO"],
+      "updated_at": "2026-09-15",
+      "content": "ALARM ALM-402 triggers when spindle jacket temperature exceeds 72°C for >8 seconds or coolant return flow drops below 14 L/min. Step 1 (Safety): Press Cycle Stop, do NOT cut main spindle chiller power until spindle RPM is 0. Step 2: Verify coolant tank level gauge and chiller setpoint (target 22°C ±1°C). Step 3: If coolant level is normal, inspect Proportional Coolant Flow Valve PV-14 differential pressure (normal 2.4–2.8 bar) and check 25-micron inline mesh filter FLT-CH09 for metal fines clogging. Step 4: Verify PT100 thermal sensor TS-402 resistance (~108.5 ohm at 22°C; erratic spikes >130 ohm indicate sensor wiring fault). Never run dry spindle >6,000 RPM."
+    },
+    {
+      "doc_id": "TKT-884",
+      "source_type": "TICKET",
+      "title": "CMMS Ticket #TKT-884 — CNC-L3-02 Repeated ALM-402 During High-Speed Roughing",
+      "language": "English",
+      "machine_ids": ["CNC-L3-02"],
+      "alarm_codes": ["ALM-402"],
+      "tags": ["ALM-402", "PV-14", "sticking", "coolant", "valve", "resolution", "bypass", "spindle"],
+      "updated_at": "2026-10-28",
+      "content": "Incident Summary: Line 3 CNC-L3-02 tripped on ALM-402 twice in Shift B even though coolant sump was 90% full. Root Cause: Proportional valve PV-14 spool was partially sticking due to fine aluminum swarf bypassing an aged filter cartridge. Action Taken: Executed 30-second chiller bypass flush, replaced PV-14 valve and FLT-CH09 filter cartridge. Total Downtime: 48 mins. Recommendation: If ALM-402 recurs with full coolant tank, inspect PV-14 actuator current and swap PV-14 from Store-B before touching spindle bearings."
+    },
+    {
+      "doc_id": "WIKI-L3-CHILLER",
+      "source_type": "WIKI",
+      "title": "Plant Engineering Wiki — Line 3 Chiller Bypass Flush & Calibration Offset",
+      "language": "English",
+      "machine_ids": ["CNC-L3-02"],
+      "alarm_codes": ["ALM-402", "ALM-405"],
+      "tags": ["chiller", "bypass", "flush", "PV-14", "offset", "temperature", "CNC-L3-02"],
+      "updated_at": "2026-11-05",
+      "content": "Plant Modification Note (Pune Plant 2): Line 3 shared coolant loop runs 2°C warmer during afternoon Shift B (ambient >35°C). Engineering approved lowering chiller setpoint from 22°C to 20.5°C in summer/afternoon shifts. For momentary flow variance (<3 min), technicians may run the manual Bypass Flush Valve (BV-03 behind chiller cabinet) for 30 seconds while spindle is idle to clear micro-airlocks before raising a valve replacement work order."
+    },
+    {
+      "doc_id": "CHAT-NIGHT-11",
+      "source_type": "CHAT",
+      "title": "Shift Handover Chat (#line3-maint) — Suresh Yadav -> Shift B",
+      "language": "Hinglish",
+      "machine_ids": ["CNC-L3-02"],
+      "alarm_codes": ["ALM-402"],
+      "tags": ["spindle", "garam", "PV-14", "valve", "chiller", "filter", "bypass", "Hinglish"],
+      "updated_at": "2026-11-24",
+      "content": "Suresh (Shift A): Bhai log, Line 3 CNC-L3-02 ka spindle aaj subah thoda garam ho raha tha jab aluminium housing roughing chal rahi thi. Coolant level full hai, par chiller filter FLT-CH09 aur PV-14 valve check kar lena agar ALM-402 wapas aaye. Subah 30 sec bypass flush karne se flow 16 L/min pe wapas aa gaya tha, par valve spool thoda tight lag raha hai."
+    },
+    {
+      "doc_id": "SOP-HYD-118",
+      "source_type": "SOP",
+      "title": "Schuler 400T Press Manual — Alarm HYD-118 Hold-Stroke Pressure Drop",
+      "language": "English",
+      "machine_ids": ["HYD-L2-01"],
+      "alarm_codes": ["HYD-118"],
+      "tags": ["hydraulic", "pressure", "drop", "HYD-118", "PRV-220", "seal", "accumulator", "LOTO"],
+      "updated_at": "2026-08-22",
+      "content": "ALARM HYD-118 occurs when main ram holding pressure drops >15 bar within 2 seconds of dwell phase (target 240 bar). Safety LOTO Warning: Always bleed accumulator pressure to 0 bar via manual bleed valve MV-01 and verify gauge reads zero before opening hydraulic manifold. Diagnostic sequence: 1) Check hydraulic oil temperature (must be 40–52°C; >58°C thins ISO VG 46 oil and drops hold pressure). 2) Inspect Pilot Relief Valve PRV-220 for weeping or chatter. 3) Perform cylinder drift test for internal Viton seal bypass (SEAL-HP40)."
+    },
+    {
+      "doc_id": "TKT-912",
+      "source_type": "TICKET",
+      "title": "CMMS Ticket #TKT-912 — HYD-L2-01 Pressure Drop & Relief Valve Chatter",
+      "language": "English",
+      "machine_ids": ["HYD-L2-01"],
+      "alarm_codes": ["HYD-118"],
+      "tags": ["HYD-118", "PRV-220", "pressure", "chatter", "hydraulic", "Line 2"],
+      "updated_at": "2026-11-02",
+      "content": "Root Cause: Pilot Relief Valve PRV-220 seat scored causing 20-bar pressure bleed-off during dwell stroke and audible high-pitched chatter. Replaced PRV-220 cartridge (Store-B) and topped up 15L ISO VG 46 oil. Hold pressure stabilized at 241 bar."
+    },
+    {
+      "doc_id": "WIKI-L2-SEALS",
+      "source_type": "WIKI",
+      "title": "Engineering Wiki — Hydraulic Press Oil Temp vs Seal Bypass Diagnostic",
+      "language": "English",
+      "machine_ids": ["HYD-L2-01"],
+      "alarm_codes": ["HYD-118"],
+      "tags": ["hydraulic", "oil", "temperature", "seal", "PRV-220", "SEAL-HP40"],
+      "updated_at": "2026-10-19",
+      "content": "Quick Field Rule for Line 2 (HYD-L2-01): If pressure drops WITH knocking/chattering sound at manifold -> 80% chance it is Pilot Relief Valve PRV-220. If pressure drops silently AND cylinder top cap feels warm (>55°C) -> suspect internal main ram seal SEAL-HP40 bypass."
+    },
+    {
+      "doc_id": "CHAT-CHENNAI-07",
+      "source_type": "CHAT",
+      "title": "Shift Maintenance Chat (#line2-press) — Karthik Sundaram Note",
+      "language": "Tanglish",
+      "machine_ids": ["HYD-L2-01"],
+      "alarm_codes": ["HYD-118"],
+      "tags": ["hydraulic", "pressure", "sound", "chatter", "PRV-220", "Tanglish"],
+      "updated_at": "2026-11-23",
+      "content": "Karthik: Machi Line 2 Schuler press-la HYD-118 vandha, first manifold side-la chatter sound kekkudha nu check pannunga. Oil temp 50 degrees mela pona pressure 15 bar drop aagum, PRV-220 cartridge stock Store-B Rack R5-D3-la irukku."
+    },
+    {
+      "doc_id": "SOP-PKG-309",
+      "source_type": "SOP",
+      "title": "Bosch Sigpack Packaging SOP — Web Tension Drift PKG-309 & Encoder Calibration",
+      "language": "English",
+      "machine_ids": ["PKG-L1-04"],
+      "alarm_codes": ["PKG-309"],
+      "tags": ["packaging", "tension", "film", "encoder", "ENC-S12", "belt", "BLT-HTD5M", "Line 1"],
+      "updated_at": "2026-09-30",
+      "content": "ALARM PKG-309 (Web Tension Drift > ±12 N): 1) Inspect dancer roller air pressure (set 2.2 bar). 2) Check HTD-5M timing belt BLT-HTD5M for tooth slip or glazing. 3) Verify Sick rotary encoder ENC-S12 coupling tightness; perform zero-tension calibration from HMI Diagnostics -> Web Control -> Zero Tare."
+    },
+    {
+      "doc_id": "TKT-948",
+      "source_type": "TICKET",
+      "title": "CMMS Ticket #TKT-948 — Line 1 Blister Pack Film Misalignment",
+      "language": "English",
+      "machine_ids": ["PKG-L1-04"],
+      "alarm_codes": ["PKG-309"],
+      "tags": ["film", "tension", "belt", "BLT-HTD5M", "PKG-L1-04", "packaging"],
+      "updated_at": "2026-11-18",
+      "content": "Film feed slipped every 40 cycles causing seal mismatch. Found worn teeth on HTD-5M servo belt BLT-HTD5M and loose set screw on encoder ENC-S12. Replaced belt from Store-A and re-torqued encoder coupling to 4.5 Nm."
+    },
+    {
+      "doc_id": "SOP-LOTO-001",
+      "source_type": "SOP",
+      "title": "Plant Safety Standard SOP-LOTO-001 — Lockout/Tagout Before Mechanical Intervention",
+      "language": "English",
+      "machine_ids": ["CNC-L3-02", "HYD-L2-01", "PKG-L1-04"],
+      "alarm_codes": [],
+      "tags": ["safety", "LOTO", "lockout", "tagout", "PPE", "isolation", "valve", "electrical"],
+      "updated_at": "2026-07-01",
+      "content": "Mandatory LOTO Protocol: Before replacing any hydraulic cartridge, proportional valve (PV-14), or drive belt, technician must 1) Isolate main breaker and apply personal padlock + red LOTO tag, 2) Depressurize hydraulic/coolant lines and verify zero-energy state on gauge, 3) Log LOTO isolation in CMMS Work Order."
+    }
+  ],
+  "work_orders": [
+    {
+      "work_order_id": "WO-2026-1039",
+      "machine_id": "PKG-L1-04",
+      "title": "Preventive Inspection of Dancer Roller & HTD-5M Belt Tension",
+      "priority": "MEDIUM",
+      "status": "COMPLETED",
+      "assigned_to": "Priya Deshmukh",
+      "cited_sources": ["SOP-PKG-309", "TKT-948"],
+      "created_at": "2026-11-24T09:15:00+05:30"
+    },
+    {
+      "work_order_id": "WO-2026-1040",
+      "machine_id": "HYD-L2-01",
+      "title": "Monitor Oil Temp & Inspect Pilot Relief Valve PRV-220 During Hold Dwell",
+      "priority": "HIGH",
+      "status": "OPEN",
+      "assigned_to": "Karthik Sundaram",
+      "cited_sources": ["SOP-HYD-118", "WIKI-L2-SEALS"],
+      "created_at": "2026-11-25T11:20:00+05:30"
+    }
+  ],
+  "fault_logs": [
+    {
+      "fault_id": "FLT-2026-501",
+      "machine_id": "CNC-L3-02",
+      "alarm_code": "ALM-402",
+      "symptom": "Spindle thermal warning triggered during roughing cycle; coolant tank full",
+      "reported_by": "Shift A Operator",
+      "severity": "HIGH",
+      "created_at": "2026-11-25T13:50:00+05:30"
+    }
+  ],
+  "shift_insights": [
+    {
+      "insight_id": "KB-SHIFT-01",
+      "machine_id": "HYD-L2-01",
+      "title": "Afternoon Oil Temp Pre-Cooling Check",
+      "observation": "Keep Line 2 hydraulic cooler fan on manual override between 13:30 and 16:30 to keep ISO VG 46 oil under 48°C and avoid false HYD-118 dwell drops.",
+      "language_origin": "Tanglish",
+      "captured_by": "Karthik Sundaram",
+      "status": "VERIFIED",
+      "created_at": "2026-11-24T17:10:00+05:30"
+    }
+  ]
+}

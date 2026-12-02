@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Team V-Pedia — VPedia FloorOps Pitch Deck (Build with Google Gemini)</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
+
+    :root {
+      --navy: #071938;
+      --blue: #0e2e5c;
+      --maroon: #3b1315;
+      --ink: #111827;
+      --muted: #4b5563;
+      --line: #dbe3ef;
+      --soft: #f3f6fb;
+      --sky: #0284c7;
+      --emerald: #059669;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --violet: #7c3aed;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 0;
+      background: #18202c;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .toolbar {
+      position: sticky;
+      top: 10px;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.92);
+      color: #f8fafc;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 10px 28px rgba(0,0,0,0.35);
+    }
+
+    .toolbar button {
+      background: linear-gradient(135deg, #38bdf8, #10b981);
+      color: #04131e;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+
+    .slide {
+      width: 1280px;
+      height: 720px;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    /* Official Event Theme Gradient Bars */
+    .event-banner-bg {
+      background: linear-gradient(110deg, #06183b 0%, #091e42 42%, #1d1424 72%, #4a1211 100%);
+      color: #ffffff;
+    }
+
+    .top-bar {
+      height: 62px;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .bottom-bar {
+      height: 22px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 0 40px;
+      font-size: 11px;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .brand-left {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .yourstory {
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-size: 17px;
+      border-right: 1px solid rgba(255,255,255,0.28);
+      padding-right: 22px;
+    }
+
+    .gemini-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gemini-star {
+      width: 20px;
+      height: 20px;
+      display: inline-block;
+    }
+
+    .brand-right {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 12px;
+      letter-spacing: 0.03em;
+      color: #e2e8f0;
+    }
+
+    .brand-right strong {
+      font-size: 15px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .body {
+      flex: 1;
+      padding: 28px 46px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      overflow: hidden;
+    }
+
+    .slide-title {
+      font-size: 27px;
+      font-weight: 800;
+      color: #0b1930;
+      margin: 0;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #e6ecf5;
+      padding-bottom: 10px;
+    }
+
+    .slide-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      background: #e0f2fe;
+      border: 1px solid #bae6fd;
+      padding: 4px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .cover-hero {
+      height: 330px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 10px;
+      padding: 24px 40px;
+    }
+
+    .cover-meta {
+      flex: 1;
+      padding: 28px 64px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+      font-size: 20px;
+    }
+
+    .meta-label {
+      font-weight: 700;
+      color: #0b1930;
+      min-width: 225px;
+    }
+
+    .meta-val {
+      color: #1e293b;
+      font-weight: 500;
+      line-height: 1.45;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      flex: 1;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      flex: 1;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+
+    .box {
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 15px 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .box.dark {
+      background: #0b1526;
+      border-color: #1f3251;
+      color: #e2e8f0;
+    }
+
+    .box h3 {
+      margin: 0;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #0b254a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .box.dark h3 {
+      color: #7dd3fc;
+    }
+
+    .box p, .box li {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: #334155;
+    }
+
+    .box.dark p, .box.dark li {
+      color: #cbd5e1;
+    }
+
+    ul.clean {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .stat-card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--sky);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+
+    .stat-num {
+      font-size: 24px;
+      font-weight: 800;
+      color: #0b1930;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .stat-lbl {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .b-sky { background: #e0f2fe; color: #0369a1; }
+    .b-em { background: #d1fae5; color: #047857; }
+    .b-am { background: #fef3c7; color: #b45309; }
+    .b-ro { background: #ffe4e6; color: #be123c; }
+    .b-vi { background: #ede9fe; color: #6d28d9; }
+
+    table.clean-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    table.clean-table th, table.clean-table td {
+      border-bottom: 1px solid #e2e8f0;
+      padding: 9px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    table.clean-table th {
+      background: #edf3fa;
+      color: #0b254a;
+      font-weight: 700;
+    }
+
+    @media print {
+      @page {
+        size: 1280px 720px;
+        margin: 0;
+      }
+      body {
+        padding: 0;
+        margin: 0;
+        background: #ffffff;
+        gap: 0;
+      }
+      .toolbar { display: none; }
+      .slide {
+        box-shadow: none;
+        margin: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="toolbar">
+  <span><strong>VPedia FloorOps</strong> — 12-Slide Pitch Deck (Team V-Pedia • Nidhi Sharma)</span>
+  <button onclick="window.print()">Export / Save as PDF</button>
+</div>
+
+<!-- SLIDE 1: COVER -->
+<section class="slide">
+  <div class="cover-hero event-banner-bg">
+    <div style="font-size: 19px; font-weight: 800; letter-spacing: 0.04em;">YOURSTORY</div>
+    <div style="font-size: 11px; letter-spacing: 0.16em; opacity: 0.85;">PRESENTS</div>
+    <div style="font-size: 46px; font-weight: 700; display: flex; align-items: center; gap: 12px; margin: 4px 0;">
+      <span>Build with</span>
+      <svg width="36" height="36" viewBox="0 0 24 24">
+        <defs>
+          <linearGradient id="gem1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="50%" stop-color="#34d399"/>
+            <stop offset="100%" stop-color="#f43f5e"/>
+          </linearGradient>
+        </defs>
+        <path fill="url(#gem1)" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/>
+      </svg>
+      <span>Google Gemini</span>
+    </div>
+    <div style="font-size: 20px; opacity: 0.92;">Shape What's Next</div>
+    <div style="margin-top: 12px; display: flex; gap: 28px; font-size: 13px; opacity: 0.9;">
+      <span>WITH SUPPORT FROM <strong style="font-size:16px;">Google Cloud</strong></span>
+      <span>POWERED BY <strong style="font-size:16px;">H2S</strong></span>
+    </div>
+  </div>
+
+  <div class="cover-meta">
+    <div class="meta-row">
+      <div class="meta-label">Team Name :</div>
+      <div class="meta-val" style="font-weight: 800; color: #0284c7;">V-Pedia</div>
+    </div>
+    <div class="meta-row">
+      <div class="meta-label">Team Leader Name :</div>
+      <div class="meta-val" style="font-weight: 700;">Nidhi Sharma</div>
+    </div>
+    <div class="meta-row" style="align-items: flex-start;">
+      <div class="meta-label">Problem Statement :</div>
+      <div class="meta-val" style="font-size: 16.5px;">
+        <strong>VPedia FloorOps</strong> — Real-Time Vernacular Voice Knowledge &amp; Action Agent for Plant-Floor Operations.
+        Eliminates English-only enterprise knowledge barriers, fragmented SOP/CMMS/wiki/chat silos, and manual
+        terminal switching by enabling hands-free Hinglish/regional voice troubleshooting and verified backend execution.
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Team V-Pedia &bull; Build with Google Gemini</div>
+</section>
+
+<!-- SLIDE 2: BRIEF ABOUT THE IDEA -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Brief about the Idea: VPedia FloorOps
+      <span class="slide-tag">Manufacturing Plant-Floor Voice Agent</span>
+    </h2>
+
+    <div class="box" style="background: linear-gradient(120deg, #eff6ff, #ecfdf5); border-color: #bfdbfe;">
+      <p style="font-size: 16px; color: #0f172a;">
+        <strong>VPedia FloorOps</strong> is a hands-free, full-duplex <strong>voice-to-voice Knowledge &amp; Decision Agent</strong>
+        built on the <strong>Gemini Live API</strong>. Designed for plant-floor maintenance technicians standing beside noisy
+        80 dB CNC, hydraulic press, and packaging lines while wearing gloves/PPE, it converts natural
+        <strong>Hinglish, Hindi, Tamil/Tanglish, Marathi, or English</strong> speech into grounded troubleshooting and real CMMS/ERP actions.
+      </p>
+    </div>
+
+    <div class="grid-3">
+      <div class="box">
+        <h3>1. Target Setting &amp; Friction</h3>
+        <ul class="clean">
+          <li><strong>Environment:</strong> Discrete/auto-component plant floor (75–85 dB ambient noise, PPE, away from terminals).</li>
+          <li><strong>Knowledge Silos:</strong> Answers are buried across English OEM SOP PDFs, Jira/SAP fault tickets, Confluence wikis, and shift WhatsApp chats.</li>
+          <li><strong>Switching Tax:</strong> Technicians lose <strong>12–22 min/incident</strong> searching and walking to terminals to check spares or raise work orders.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3>2. Real-Time Voice-to-Action Loop</h3>
+        <ul class="clean">
+          <li><strong>Native Audio-to-Audio:</strong> 16 kHz mic stream to Gemini Live with sub-second response and instant mid-sentence interruption (<code>barge-in</code>).</li>
+          <li><strong>Cross-Lingual RAG:</strong> Hinglish query (<em>"spindle garam ho raha hai"</em>) searches English SOPs &amp; past tickets, replying in crisp Hinglish with citations.</li>
+          <li><strong>Verified Execution:</strong> Reads back parameters before creating Work Orders &amp; reserving spare parts.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3>3. Closed-Loop Shift Learning</h3>
+        <ul class="clean">
+          <li><strong>Acoustic Resilience:</strong> 120 Hz motor-rumble high-pass DSP + adaptive noisy-floor VAD sensitivity.</li>
+          <li><strong>Live Tribal KB Capture (Bonus):</strong> Spoken workarounds (e.g., <em>"30s bypass flush clears airlock"</em>) are indexed into live RAG immediately.</li>
+          <li><strong>Shareable Handover Brief:</strong> One-click Markdown shift summary for incoming shift leads.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-num">&lt;50 ms</div><div class="stat-lbl">Audio Barge-In Flush Latency</div></div>
+      <div class="stat-card" style="border-top-color: var(--emerald);"><div class="stat-num">5 Langs</div><div class="stat-lbl">Hinglish, Hindi, Tanglish, Marathi, EN</div></div>
+      <div class="stat-card" style="border-top-color: var(--amber);"><div class="stat-num">5 Sources</div><div class="stat-lbl">SOP, Ticket, Wiki, Chat, Live Shift KB</div></div>
+      <div class="stat-card" style="border-top-color: var(--violet);"><div class="stat-num">~₹2.10</div><div class="stat-lbl">AI Cost per Resolved Floor Query</div></div>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 2 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 3: OPPORTUNITY & DIFFERENTIATION -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Opportunity, Differentiation &amp; USP
+      <span class="slide-tag">Why Now &amp; Why VPedia FloorOps Wins</span>
+    </h2>
+
+    <div class="grid-3">
+      <div class="box">
+        <h3><span class="badge b-sky">01</span> How Different From Existing Ideas?</h3>
+        <ul class="clean">
+          <li><strong>Beyond Text Chatbots:</strong> Enterprise search tools assume a quiet desk, keyboard, and fluent English. Floor staff cannot stop and type while holding tools.</li>
+          <li><strong>Beyond Legacy Voice Pipelines:</strong> Traditional ASR &rarr; Translation &rarr; LLM &rarr; TTS chains add 2.5–4s lag, mangle Hinglish/Tanglish code-switching, and cannot handle mid-sentence interruptions.</li>
+          <li><strong>Action vs. Passive Q&amp;A:</strong> Instead of stopping at an answer, FloorOps checks live ERP bins and commits CMMS work orders safely.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3><span class="badge b-em">02</span> How Will It Solve the Problem?</h3>
+        <ul class="clean">
+          <li><strong>Zero-Switch Resolution:</strong> Compresses fault diagnosis + spare check + ticket creation from <strong>15 min to &lt;5 min</strong> directly beside the machine.</li>
+          <li><strong>Cross-Lingual Synthesis:</strong> Bridges English OEM manuals and past tickets with vernacular speech, eliminating dependency on one senior supervisor.</li>
+          <li><strong>Stops Repeat Faults:</strong> Verbal shift-change tips become structured, searchable organizational memory instantly.</li>
+        </ul>
+      </div>
+
+      <div class="box dark">
+        <h3><span class="badge b-am">03</span> Core USPs of VPedia FloorOps</h3>
+        <ul class="clean">
+          <li><strong>1. Full-Duplex Native Audio + Barge-In:</strong> Built on Gemini Live API with instant client audio queue flush when interrupted.</li>
+          <li><strong>2. Transparent Intent Grounding:</strong> Live UI shows how vernacular words (<em>garam</em>, <em>satham</em>) mapped to technical concepts + exact cited SOP/Ticket excerpts.</li>
+          <li><strong>3. Safety Read-Back Gate:</strong> Read tools auto-run; mutating actions require explicit spoken confirmation.</li>
+          <li><strong>4. Field Noise Resilience:</strong> 120 Hz DSP filter + adaptive noisy-floor VAD + built-in 80 dB plant noise toggle.</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="clean-table">
+      <thead>
+        <tr>
+          <th>Dimension</th>
+          <th>Legacy CMMS / Wiki Search</th>
+          <th>Chained ASR + LLM Voice Bot</th>
+          <th>VPedia FloorOps (Gemini Live)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Interaction Mode</strong></td>
+          <td>Walk to HMI terminal, type English</td>
+          <td>Turn-by-turn walkie-talkie (no interrupt)</td>
+          <td><strong>Full-duplex native audio + mid-sentence barge-in</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Vernacular &amp; Code-Switching</strong></td>
+          <td>English only</td>
+          <td>Fragile ASR errors on Hinglish/Tanglish</td>
+          <td><strong>Native Hinglish / Hindi / Tanglish / Marathi fluency</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Backend Execution</strong></td>
+          <td>Manual form entry in ERP/CMMS</td>
+          <td>Usually Q&amp;A only</td>
+          <td><strong>Auto stock check + confirmation-gated CMMS &amp; KB writes</strong></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 3 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 4: LIST OF FEATURES + VISUAL -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      List of Features Offered by the Solution
+      <span class="slide-tag">Implemented Capabilities &amp; Visual Matrix</span>
+    </h2>
+
+    <div class="grid-2" style="grid-template-columns: 1.12fr 0.88fr;">
+      <div class="grid-2" style="gap: 11px;">
+        <div class="box">
+          <h3><span class="badge b-sky">F1</span> Native Voice &amp; Barge-In</h3>
+          <p>16 kHz AudioWorklet streaming &amp; 24 kHz PCM playback with <code>&lt;50 ms</code> queue flush on mid-sentence interruption.</p>
+        </div>
+        <div class="box">
+          <h3><span class="badge b-em">F2</span> Code-Switched Fluency</h3>
+          <p>Understands Hinglish, Tanglish, Hindi, Marathi &amp; English; replies in the technician's preferred register.</p>
+        </div>
+        <div class="box">
+          <h3><span class="badge b-vi">F3</span> Multi-Source Hybrid RAG</h3>
+          <p>Searches OEM SOPs, CMMS Tickets, Wikis, Shift Chats &amp; Live KB with semantic normalization cards.</p>
+        </div>
+        <div class="box">
+          <h3><span class="badge b-am">F4</span> Spoken-Gated Actions</h3>
+          <p>Reads back parameters before creating Work Orders (<code>WO-2026-*</code>), reserving parts &amp; triggering reorder alerts.</p>
+        </div>
+        <div class="box">
+          <h3><span class="badge b-ro">F5</span> Acoustic Plant Resilience</h3>
+          <p>120 Hz motor-rumble high-pass filter, adaptive VAD sensitivity, and live 80 dB ambient noise test simulator.</p>
+        </div>
+        <div class="box">
+          <h3><span class="badge b-sky">F6</span> Tribal KB + ROI HUD (Bonus)</h3>
+          <p>Voice-to-KB capture indexed live + downloadable Shift Handover Brief + real-time TTFB ms &amp; ROI sliders.</p>
+        </div>
+      </div>
+
+      <!-- Visual Capability Representation SVG -->
+      <div class="box dark" style="justify-content: center; align-items: center;">
+        <div style="font-size: 13px; font-weight: 700; color: #7dd3fc; align-self: flex-start;">Visual Capability Hub — VPedia FloorOps</div>
+        <svg viewBox="0 0 460 390" width="100%" height="360">
+          <!-- Connecting Lines -->
+          <g stroke="#334155" stroke-width="2" stroke-dasharray="4 3">
+            <line x1="230" y1="195" x2="95" y2="65"/>
+            <line x1="230" y1="195" x2="365" y2="65"/>
+            <line x1="230" y1="195" x2="75" y2="195"/>
+            <line x1="230" y1="195" x2="385" y2="195"/>
+            <line x1="230" y1="195" x2="105" y2="325"/>
+            <line x1="230" y1="195" x2="355" y2="325"/>
+          </g>
+          <!-- Center Hub -->
+          <circle cx="230" cy="195" r="64" fill="#0f2942" stroke="#38bdf8" stroke-width="3"/>
+          <text x="230" y="186" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="800">GEMINI LIVE</text>
+          <text x="230" y="204" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="600">FloorOps Agent</text>
+          <text x="230" y="220" text-anchor="middle" fill="#6ee7b7" font-size="10">Audio-to-Audio</text>
+
+          <!-- Outer Nodes -->
+          <rect x="20" y="25" width="150" height="62" rx="10" fill="#13233a" stroke="#10b981" stroke-width="1.8"/>
+          <text x="95" y="50" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">Vernacular Voice</text>
+          <text x="95" y="68" text-anchor="middle" fill="#cbd5e1" font-size="10">Hinglish / Tanglish / EN</text>
+
+          <rect x="290" y="25" width="150" height="62" rx="10" fill="#13233a" stroke="#38bdf8" stroke-width="1.8"/>
+          <text x="365" y="50" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">Cross-Lingual RAG</text>
+          <text x="365" y="68" text-anchor="middle" fill="#cbd5e1" font-size="10">SOP + Ticket + Wiki + Chat</text>
+
+          <rect x="10" y="164" width="128" height="62" rx="10" fill="#13233a" stroke="#f59e0b" stroke-width="1.8"/>
+          <text x="74" y="189" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="700">Barge-In (&lt;50ms)</text>
+          <text x="74" y="207" text-anchor="middle" fill="#cbd5e1" font-size="10">Instant Buffer Flush</text>
+
+          <rect x="322" y="164" width="128" height="62" rx="10" fill="#13233a" stroke="#a78bfa" stroke-width="1.8"/>
+          <text x="386" y="189" text-anchor="middle" fill="#c4b5fd" font-size="12" font-weight="700">CMMS &amp; ERP</text>
+          <text x="386" y="207" text-anchor="middle" fill="#cbd5e1" font-size="10">WO + Spares + Alerts</text>
+
+          <rect x="25" y="295" width="160" height="62" rx="10" fill="#13233a" stroke="#f43f5e" stroke-width="1.8"/>
+          <text x="105" y="320" text-anchor="middle" fill="#fda4af" font-size="12" font-weight="700">80 dB Noise Shield</text>
+          <text x="105" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">120Hz DSP + Low-Sens VAD</text>
+
+          <rect x="275" y="295" width="165" height="62" rx="10" fill="#13233a" stroke="#10b981" stroke-width="1.8"/>
+          <text x="357" y="320" text-anchor="middle" fill="#6ee7b7" font-size="12" font-weight="700">Tribal KB &amp; Briefs</text>
+          <text x="357" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">Live Index + .md Handover</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 4 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 5: PROCESS FLOW DIAGRAM -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Process Flow Diagram — Spoken Intent to Grounded Action
+      <span class="slide-tag">End-to-End Live Demo Flow</span>
+    </h2>
+
+    <div class="box dark" style="flex: 1; padding: 18px; justify-content: center;">
+      <svg viewBox="0 0 1160 470" width="100%" height="100%">
+        <defs>
+          <marker id="arrow" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8"/>
+          </marker>
+          <marker id="arrowAmber" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#f59e0b"/>
+          </marker>
+          <marker id="arrowGreen" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+          </marker>
+        </defs>
+
+        <!-- Row 1: Voice Intake & Knowledge Grounding -->
+        <rect x="18" y="30" width="230" height="125" rx="12" fill="#112238" stroke="#10b981" stroke-width="2"/>
+        <text x="133" y="56" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="800">1. FLOOR TECHNICIAN (80 dB)</text>
+        <text x="133" y="78" text-anchor="middle" fill="#e2e8f0" font-size="11.5">"Line 3 CNC mein ALM-402</text>
+        <text x="133" y="95" text-anchor="middle" fill="#e2e8f0" font-size="11.5">overheat aa raha hai, coolant</text>
+        <text x="133" y="112" text-anchor="middle" fill="#e2e8f0" font-size="11.5">full hai, ab kya check karoon?"</text>
+        <text x="133" y="138" text-anchor="middle" fill="#94a3b8" font-size="10">16kHz PCM16 + 120Hz High-Pass</text>
+
+        <line x1="248" y1="92" x2="296" y2="92" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <rect x="298" y="30" width="245" height="125" rx="12" fill="#0f2744" stroke="#38bdf8" stroke-width="2"/>
+        <text x="420" y="56" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">2. GEMINI LIVE + AUTO TOOLS</text>
+        <text x="420" y="80" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Native Audio Understanding</text>
+        <text x="420" y="99" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono">search_enterprise_knowledge()</text>
+        <text x="420" y="118" text-anchor="middle" fill="#7dd3fc" font-size="11" font-family="JetBrains Mono">check_spare_inventory("PV-14")</text>
+        <text x="420" y="138" text-anchor="middle" fill="#94a3b8" font-size="10">Read-only tools run automatically</text>
+
+        <line x1="543" y1="92" x2="591" y2="92" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <rect x="593" y="30" width="265" height="125" rx="12" fill="#171f36" stroke="#a78bfa" stroke-width="2"/>
+        <text x="725" y="56" text-anchor="middle" fill="#c4b5fd" font-size="13" font-weight="800">3. CROSS-LINGUAL HYBRID RAG</text>
+        <text x="725" y="80" text-anchor="middle" fill="#e2e8f0" font-size="11">• SOP-CNC-402 (EN): Cooling loop check</text>
+        <text x="725" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11">• TKT-884 (EN): PV-14 valve sticking</text>
+        <text x="725" y="116" text-anchor="middle" fill="#e2e8f0" font-size="11">• CHAT-NIGHT-11 (Hinglish): Bypass tip</text>
+        <text x="725" y="138" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">ERP: 3x PV-14 in Store-B Rack R4-C2</text>
+
+        <line x1="858" y1="92" x2="906" y2="92" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arrow)"/>
+
+        <rect x="908" y="30" width="234" height="125" rx="12" fill="#112238" stroke="#38bdf8" stroke-width="2"/>
+        <text x="1025" y="56" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">4. HINGLISH VOICE + CARDS</text>
+        <text x="1025" y="80" text-anchor="middle" fill="#e2e8f0" font-size="11">Synthesizes cited Hinglish audio</text>
+        <text x="1025" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11">(24 kHz PCM) + streams live</text>
+        <text x="1025" y="116" text-anchor="middle" fill="#e2e8f0" font-size="11">Evidence Cards to UI cockpit.</text>
+        <text x="1025" y="138" text-anchor="middle" fill="#fcd34d" font-size="10.5">Visible TTFB Latency HUD</text>
+
+        <!-- Vertical connector down to Row 2 -->
+        <path d="M 1025 155 L 1025 215 L 133 215 L 133 255" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+        <rect x="430" y="196" width="300" height="32" rx="16" fill="#2a1d0b" stroke="#f59e0b" stroke-width="1.5"/>
+        <text x="580" y="216" text-anchor="middle" fill="#fcd34d" font-size="11.5" font-weight="700">MID-SENTENCE BARGE-IN (&lt;50ms FLUSH)</text>
+
+        <!-- Row 2: Interruption, Read-Back Safety Gate, Real Action & Bonus KB -->
+        <rect x="18" y="258" width="250" height="140" rx="12" fill="#251a10" stroke="#f59e0b" stroke-width="2"/>
+        <text x="143" y="284" text-anchor="middle" fill="#fcd34d" font-size="13" font-weight="800">5. BARGE-IN ACTION REQUEST</text>
+        <text x="143" y="308" text-anchor="middle" fill="#e2e8f0" font-size="11.5">"Ruko ruko! PV-14 valve reserve</text>
+        <text x="143" y="326" text-anchor="middle" fill="#e2e8f0" font-size="11.5">karo aur Ramesh ke naam High</text>
+        <text x="143" y="344" text-anchor="middle" fill="#e2e8f0" font-size="11.5">Priority work order bana do."</text>
+        <text x="143" y="378" text-anchor="middle" fill="#fda4af" font-size="10.5">Gemini stops immediately &amp; pivots</text>
+
+        <line x1="268" y1="328" x2="318" y2="328" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#arrowAmber)"/>
+
+        <rect x="320" y="258" width="265" height="140" rx="12" fill="#261320" stroke="#f43f5e" stroke-width="2"/>
+        <text x="452" y="284" text-anchor="middle" fill="#fda4af" font-size="13" font-weight="800">6. SPOKEN SAFETY READ-BACK</text>
+        <text x="452" y="308" text-anchor="middle" fill="#e2e8f0" font-size="11.5">"Confirm: CNC-L3-02, ALM-402,</text>
+        <text x="452" y="326" text-anchor="middle" fill="#e2e8f0" font-size="11.5">High Priority, Ramesh Verma,</text>
+        <text x="452" y="344" text-anchor="middle" fill="#e2e8f0" font-size="11.5">1x PV-14 Store-B. Proceed?"</text>
+        <text x="452" y="378" text-anchor="middle" fill="#6ee7b7" font-size="11" font-weight="700">User: "Haan, confirm kar do!"</text>
+
+        <line x1="585" y1="328" x2="635" y2="328" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <rect x="637" y="258" width="250" height="140" rx="12" fill="#0d2622" stroke="#10b981" stroke-width="2"/>
+        <text x="762" y="284" text-anchor="middle" fill="#6ee7b7" font-size="13" font-weight="800">7. VERIFIED DB MUTATIONS</text>
+        <text x="762" y="308" text-anchor="middle" fill="#e2e8f0" font-size="11">• create_work_order() &rarr; WO-2026-1041</text>
+        <text x="762" y="327" text-anchor="middle" fill="#e2e8f0" font-size="11">• reserve_spare_part() &rarr; PV-14: 3 &rarr; 2</text>
+        <text x="762" y="346" text-anchor="middle" fill="#fcd34d" font-size="11">• Auto Reorder Alert Triggered!</text>
+        <text x="762" y="378" text-anchor="middle" fill="#94a3b8" font-size="10">Live UI state_snapshot broadcast</text>
+
+        <line x1="887" y1="328" x2="935" y2="328" stroke="#10b981" stroke-width="2.5" marker-end="url(#arrowGreen)"/>
+
+        <rect x="937" y="258" width="205" height="140" rx="12" fill="#132036" stroke="#38bdf8" stroke-width="2"/>
+        <text x="1039" y="284" text-anchor="middle" fill="#7dd3fc" font-size="13" font-weight="800">8. BONUS SHIFT LOOP</text>
+        <text x="1039" y="308" text-anchor="middle" fill="#e2e8f0" font-size="11">• capture_shift_insight()</text>
+        <text x="1039" y="327" text-anchor="middle" fill="#e2e8f0" font-size="11">  indexed into live RAG</text>
+        <text x="1039" y="346" text-anchor="middle" fill="#e2e8f0" font-size="11">• Shareable .md Handover</text>
+        <text x="1039" y="378" text-anchor="middle" fill="#6ee7b7" font-size="10.5">Ready for Shift C</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 5 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 6: WIREFRAMES / MOCKUP -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Wireframe / Functional UI Mockup — VPedia FloorOps Cockpit
+      <span class="slide-tag">Implemented in React 19 + Vite</span>
+    </h2>
+
+    <div class="box dark" style="flex: 1; padding: 12px;">
+      <svg viewBox="0 0 1180 510" width="100%" height="100%">
+        <!-- App Shell Frame -->
+        <rect x="4" y="4" width="1172" height="502" rx="14" fill="#070b12" stroke="#23314a" stroke-width="2"/>
+
+        <!-- Topbar -->
+        <rect x="16" y="14" width="1148" height="46" rx="10" fill="#0f1623" stroke="#23314a"/>
+        <rect x="28" y="24" width="26" height="26" rx="6" fill="#0ea5e9"/>
+        <text x="41" y="41" text-anchor="middle" fill="#03111c" font-size="12" font-weight="800">VP</text>
+        <text x="66" y="36" fill="#e6edf7" font-size="13" font-weight="700">VPedia FloorOps — Vernacular Voice Knowledge &amp; Action Agent</text>
+        <text x="66" y="50" fill="#8ea1be" font-size="9.5">Pune Plant 2 • Shift B • Gemini Live Audio-to-Audio + CMMS/ERP</text>
+        <rect x="650" y="25" width="175" height="24" rx="12" fill="#0c2b25" stroke="#10b981"/>
+        <text x="737" y="41" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Gemini Live Ready</text>
+        <rect x="835" y="25" width="115" height="24" rx="8" fill="#2c2210" stroke="#f59e0b"/>
+        <text x="892" y="41" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">80dB Noise ON</text>
+        <rect x="960" y="25" width="105" height="24" rx="8" fill="#0c2b25" stroke="#10b981"/>
+        <text x="1012" y="41" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Field Filter ON</text>
+        <rect x="1074" y="25" width="80" height="24" rx="8" fill="#151f30" stroke="#23314a"/>
+        <text x="1114" y="41" text-anchor="middle" fill="#e2e8f0" font-size="10">Reset DB</text>
+
+        <!-- Column 1: Voice Console -->
+        <rect x="16" y="70" width="380" height="325" rx="12" fill="#0f1623" stroke="#23314a"/>
+        <text x="30" y="92" fill="#e6edf7" font-size="12.5" font-weight="700">Live Voice Console (Full-Duplex)</text>
+        <rect x="292" y="79" width="92" height="18" rx="9" fill="#0c2b25" stroke="#10b981"/>
+        <text x="338" y="91" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700">Mic 16kHz</text>
+
+        <!-- Orb Box -->
+        <rect x="28" y="102" width="356" height="72" rx="10" fill="#131d2f" stroke="#23314a"/>
+        <circle cx="64" cy="138" r="22" fill="#0a101b" stroke="#10b981" stroke-width="2.5"/>
+        <text x="64" y="142" text-anchor="middle" fill="#10b981" font-size="10" font-weight="700">MIC</text>
+        <text x="98" y="125" fill="#f8fafc" font-size="11.5" font-weight="700">Listening on Shop Floor...</text>
+        <rect x="98" y="133" width="270" height="6" rx="3" fill="#1b273c"/>
+        <rect x="98" y="133" width="165" height="6" rx="3" fill="#10b981"/>
+        <rect x="98" y="146" width="120" height="21" rx="6" fill="#0284c7"/>
+        <text x="158" y="160" text-anchor="middle" fill="#03121e" font-size="10" font-weight="700">Connect &amp; Start Mic</text>
+        <rect x="224" y="146" width="108" height="21" rx="6" fill="#2c2210" stroke="#f59e0b"/>
+        <text x="278" y="160" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">Flush (Barge-In)</text>
+
+        <!-- Transcript Bubbles -->
+        <rect x="65" y="184" width="318" height="42" rx="8" fill="#0d2621" stroke="#10b981"/>
+        <text x="75" y="198" fill="#8ea1be" font-size="8.5" font-weight="700">TECHNICIAN • 15:42:08</text>
+        <text x="75" y="213" fill="#e6edf7" font-size="10">"Line 3 CNC spindle mein ALM-402 aa raha hai..."</text>
+
+        <rect x="28" y="234" width="320" height="50" rx="8" fill="#0e2236" stroke="#38bdf8"/>
+        <text x="38" y="248" fill="#8ea1be" font-size="8.5" font-weight="700">VPEDIA FLOOROPS • 15:42:09</text>
+        <text x="38" y="263" fill="#e6edf7" font-size="10">"SOP-CNC-402 aur TKT-884 ke hisaab se PV-14 valve check</text>
+        <text x="38" y="276" fill="#e6edf7" font-size="10">karo. Store-B mein 3 units hain. WO banau?"</text>
+
+        <rect x="28" y="294" width="356" height="26" rx="7" fill="#0a101b" stroke="#23314a"/>
+        <text x="38" y="311" fill="#64748b" font-size="10">Speak or test Hinglish / Tanglish / English turn...</text>
+        <rect x="30" y="328" width="112" height="22" rx="6" fill="#151f30" stroke="#23314a"/>
+        <text x="86" y="343" text-anchor="middle" fill="#cbd5e1" font-size="9">1. Hinglish CNC</text>
+        <rect x="148" y="328" width="114" height="22" rx="6" fill="#151f30" stroke="#23314a"/>
+        <text x="205" y="343" text-anchor="middle" fill="#cbd5e1" font-size="9">2. Interrupt Action</text>
+        <rect x="268" y="328" width="114" height="22" rx="6" fill="#151f30" stroke="#23314a"/>
+        <text x="325" y="343" text-anchor="middle" fill="#cbd5e1" font-size="9">4. Tanglish Press</text>
+
+        <!-- Column 2: Grounded Understanding & Actions -->
+        <rect x="406" y="70" width="368" height="325" rx="12" fill="#0f1623" stroke="#23314a"/>
+        <text x="420" y="92" fill="#e6edf7" font-size="12.5" font-weight="700">Grounded Understanding &amp; Sources</text>
+        <rect x="692" y="79" width="70" height="18" rx="9" fill="#0e2a42" stroke="#38bdf8"/>
+        <text x="727" y="91" text-anchor="middle" fill="#7dd3fc" font-size="9" font-weight="700">RAG 3.4 ms</text>
+
+        <rect x="418" y="102" width="344" height="54" rx="8" fill="#0b1322" stroke="#23314a"/>
+        <text x="428" y="118" fill="#8ea1be" font-size="9">Semantic Normalization:</text>
+        <rect x="428" y="125" width="76" height="18" rx="9" fill="#0e2a42" stroke="#38bdf8"/>
+        <text x="466" y="137" text-anchor="middle" fill="#7dd3fc" font-size="9" font-family="JetBrains Mono">ALM-402</text>
+        <rect x="510" y="125" width="145" height="18" rx="9" fill="#0c2b25" stroke="#10b981"/>
+        <text x="582" y="137" text-anchor="middle" fill="#6ee7b7" font-size="9" font-family="JetBrains Mono">garam &rarr; overheat</text>
+
+        <rect x="418" y="164" width="344" height="62" rx="8" fill="#151f30" stroke="#23314a"/>
+        <rect x="428" y="172" width="36" height="16" rx="4" fill="#0e2a42" stroke="#38bdf8"/>
+        <text x="446" y="183" text-anchor="middle" fill="#7dd3fc" font-size="8.5" font-weight="700">SOP</text>
+        <text x="472" y="183" fill="#f8fafc" font-size="10.5" font-weight="700">SOP-CNC-402 (English)</text>
+        <text x="428" y="200" fill="#cbd5e1" font-size="9.5">Spindle jacket &gt;72°C: verify PV-14 valve &amp; FLT-CH09...</text>
+
+        <rect x="418" y="232" width="344" height="60" rx="8" fill="#151f30" stroke="#23314a"/>
+        <rect x="428" y="240" width="46" height="16" rx="4" fill="#2c2210" stroke="#f59e0b"/>
+        <text x="451" y="251" text-anchor="middle" fill="#fcd34d" font-size="8.5" font-weight="700">TICKET</text>
+        <text x="482" y="251" fill="#f8fafc" font-size="10.5" font-weight="700">TKT-884 — Past ALM-402 Root Cause</text>
+        <text x="428" y="268" fill="#cbd5e1" font-size="9.5">PV-14 spool sticking; swapped from Store-B + 30s flush...</text>
+
+        <rect x="418" y="302" width="344" height="82" rx="8" fill="#0c1d1b" stroke="#10b981"/>
+        <text x="428" y="320" fill="#6ee7b7" font-size="11" font-weight="700">Verified Backend Action Stream</text>
+        <text x="428" y="340" fill="#e2e8f0" font-size="10">✓ Created WO-2026-1041 for CNC-L3-02 (Ramesh Verma)</text>
+        <text x="428" y="358" fill="#e2e8f0" font-size="10">✓ Reserved 1x PV-14 (Store-B Rack R4-C2) • Stock: 3 &rarr; 2</text>
+
+        <!-- Column 3: Connected Enterprise Systems -->
+        <rect x="784" y="70" width="380" height="325" rx="12" fill="#0f1623" stroke="#23314a"/>
+        <text x="798" y="92" fill="#e6edf7" font-size="12.5" font-weight="700">Connected Enterprise Systems</text>
+        <rect x="796" y="102" width="88" height="22" rx="6" fill="#0e2a42" stroke="#38bdf8"/>
+        <text x="840" y="117" text-anchor="middle" fill="#e0f2fe" font-size="9.5" font-weight="700">CMMS (3)</text>
+        <rect x="890" y="102" width="84" height="22" rx="6" fill="#151f30" stroke="#23314a"/>
+        <text x="932" y="117" text-anchor="middle" fill="#8ea1be" font-size="9.5">Spares (7)</text>
+        <rect x="980" y="102" width="84" height="22" rx="6" fill="#151f30" stroke="#23314a"/>
+        <text x="1022" y="117" text-anchor="middle" fill="#8ea1be" font-size="9.5">Machines</text>
+        <rect x="1070" y="102" width="84" height="22" rx="6" fill="#151f30" stroke="#23314a"/>
+        <text x="1112" y="117" text-anchor="middle" fill="#8ea1be" font-size="9.5">Tribal KB</text>
+
+        <rect x="796" y="134" width="356" height="74" rx="8" fill="#151f30" stroke="#10b981"/>
+        <text x="808" y="152" fill="#7dd3fc" font-size="11" font-weight="700" font-family="JetBrains Mono">WO-2026-1041 [HIGH • OPEN]</text>
+        <text x="808" y="169" fill="#f8fafc" font-size="10.5" font-weight="600">Replace sticking PV-14 coolant proportional valve</text>
+        <text x="808" y="186" fill="#8ea1be" font-size="9.5">Machine: CNC-L3-02 • Assignee: Ramesh Verma</text>
+
+        <rect x="796" y="216" width="356" height="68" rx="8" fill="#151f30" stroke="#23314a"/>
+        <text x="808" y="234" fill="#7dd3fc" font-size="11" font-weight="700" font-family="JetBrains Mono">PV-14 Proportional Coolant Valve</text>
+        <text x="808" y="251" fill="#fda4af" font-size="10" font-weight="700">Qty: 2 (LOW STOCK REORDER) • Store-B Rack R4-C2</text>
+        <text x="808" y="268" fill="#8ea1be" font-size="9.5">Unit Cost: ₹14,500 • Lead time: 5 days</text>
+
+        <rect x="796" y="292" width="356" height="90" rx="8" fill="#09101c" stroke="#23314a"/>
+        <text x="808" y="310" fill="#fda4af" font-size="10.5" font-weight="700">KB-SHIFT-02 • LIVE_INDEXED (Hinglish)</text>
+        <text x="808" y="328" fill="#cbd5e1" font-size="9.5">"BV-03 bypass flush 30s clears flow airlock..."</text>
+        <rect x="808" y="344" width="155" height="24" rx="6" fill="#0c2b25" stroke="#10b981"/>
+        <text x="885" y="360" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700">Copy / Download .md Brief</text>
+
+        <!-- Bottom Telemetry & ROI Strip -->
+        <rect x="16" y="405" width="1148" height="90" rx="12" fill="#0f1623" stroke="#23314a"/>
+        <text x="30" y="425" fill="#e6edf7" font-size="11.5" font-weight="700">Real-Time Performance Telemetry &amp; Commercial Unit Economics</text>
+        <rect x="30" y="435" width="210" height="48" rx="8" fill="#151f30" stroke="#23314a"/>
+        <text x="42" y="451" fill="#8ea1be" font-size="9">Voice-to-First-Audio (TTFB)</text>
+        <text x="42" y="472" fill="#38bdf8" font-size="16" font-weight="800" font-family="JetBrains Mono">~540 ms</text>
+
+        <rect x="256" y="435" width="210" height="48" rx="8" fill="#151f30" stroke="#23314a"/>
+        <text x="268" y="451" fill="#8ea1be" font-size="9">Cross-Lingual RAG Latency</text>
+        <text x="268" y="472" fill="#10b981" font-size="16" font-weight="800" font-family="JetBrains Mono">3.4 ms</text>
+
+        <rect x="482" y="435" width="210" height="48" rx="8" fill="#151f30" stroke="#23314a"/>
+        <text x="494" y="451" fill="#8ea1be" font-size="9">Monthly Time Saved (10 Lines)</text>
+        <text x="494" y="472" fill="#6ee7b7" font-size="16" font-weight="800" font-family="JetBrains Mono">87 hrs/mo</text>
+
+        <rect x="708" y="435" width="210" height="48" rx="8" fill="#151f30" stroke="#23314a"/>
+        <text x="720" y="451" fill="#8ea1be" font-size="9">Attributed Monthly Savings</text>
+        <text x="720" y="472" fill="#fcd34d" font-size="16" font-weight="800" font-family="JetBrains Mono">₹7.80 Lakh</text>
+
+        <rect x="934" y="435" width="214" height="48" rx="8" fill="#151f30" stroke="#23314a"/>
+        <text x="946" y="451" fill="#8ea1be" font-size="9">SaaS Unit Margin</text>
+        <text x="946" y="472" fill="#c4b5fd" font-size="16" font-weight="800" font-family="JetBrains Mono">80% Margin</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 6 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 7: ARCHITECTURE DIAGRAM -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Architecture Diagram of the Proposed Solution
+      <span class="slide-tag">React/Vite + FastAPI + Gemini Live API</span>
+    </h2>
+
+    <div class="box dark" style="flex: 1; padding: 16px;">
+      <svg viewBox="0 0 1160 470" width="100%" height="100%">
+        <defs>
+          <marker id="arr2" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#38bdf8"/>
+          </marker>
+          <marker id="arr2g" markerWidth="10" markerHeight="7" refX="9" refY="3.5" orient="auto">
+            <polygon points="0 0, 10 3.5, 0 7" fill="#10b981"/>
+          </marker>
+        </defs>
+
+        <!-- Tier 1: Client -->
+        <rect x="16" y="20" width="320" height="430" rx="14" fill="#0d1729" stroke="#10b981" stroke-width="2"/>
+        <text x="176" y="48" text-anchor="middle" fill="#6ee7b7" font-size="14" font-weight="800">EDGE CLIENT (REACT 19 + VITE)</text>
+
+        <rect x="34" y="68" width="284" height="88" rx="10" fill="#13233a" stroke="#23314a"/>
+        <text x="176" y="90" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">MicCaptureManager (AudioWorklet)</text>
+        <text x="176" y="110" text-anchor="middle" fill="#cbd5e1" font-size="10.5">16 kHz PCM16 Mono • AEC/NS/AGC</text>
+        <text x="176" y="128" text-anchor="middle" fill="#6ee7b7" font-size="10.5">120 Hz High-Pass Plant Filter + 80 dB Sim</text>
+
+        <rect x="34" y="172" width="284" height="88" rx="10" fill="#13233a" stroke="#23314a"/>
+        <text x="176" y="194" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">PcmPlayerQueue (Web Audio API)</text>
+        <text x="176" y="214" text-anchor="middle" fill="#cbd5e1" font-size="10.5">24 kHz PCM16 Gapless Ring Scheduler</text>
+        <text x="176" y="232" text-anchor="middle" fill="#fcd34d" font-size="10.5">.flush() clears active nodes in &lt;50 ms</text>
+
+        <rect x="34" y="276" width="284" height="154" rx="10" fill="#13233a" stroke="#23314a"/>
+        <text x="176" y="298" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Operator Cockpit UI</text>
+        <text x="176" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Live Bilingual Transcripts &amp; Voice Orb</text>
+        <text x="176" y="340" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Semantic Normalization + Citations</text>
+        <text x="176" y="360" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• CMMS Orders / Spares / Tribal KB</text>
+        <text x="176" y="380" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Latency HUD &amp; ROI Unit Economics</text>
+        <text x="176" y="405" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="JetBrains Mono">/ws/voice + REST /api/*</text>
+
+        <!-- Tier 2: FastAPI Backend -->
+        <rect x="405" y="20" width="420" height="430" rx="14" fill="#0f1d35" stroke="#38bdf8" stroke-width="2"/>
+        <text x="615" y="48" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="800">BACKEND ORCHESTRATOR (FASTAPI)</text>
+
+        <rect x="425" y="68" width="380" height="92" rx="10" fill="#152847" stroke="#38bdf8"/>
+        <text x="615" y="90" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">GeminiLiveBridge (/ws/voice Proxy)</text>
+        <text x="615" y="110" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Async upstream/downstream relay via google-genai SDK</text>
+        <text x="615" y="128" text-anchor="middle" fill="#7dd3fc" font-size="10.5">TTFB ms + RAG ms + Tool ms + interrupted events</text>
+
+        <rect x="425" y="176" width="380" height="84" rx="10" fill="#152847" stroke="#f59e0b"/>
+        <text x="615" y="198" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="700">ToolRouter &amp; Safety Read-Back Gate</text>
+        <text x="615" y="218" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Auto-run Read Tools | Confirmation-Gated Mutations</text>
+        <text x="615" y="236" text-anchor="middle" fill="#6ee7b7" font-size="10.5">Broadcasts citations, action_executed &amp; state_snapshot</text>
+
+        <rect x="425" y="276" width="182" height="154" rx="10" fill="#152847" stroke="#a78bfa"/>
+        <text x="516" y="298" text-anchor="middle" fill="#c4b5fd" font-size="11.5" font-weight="700">Cross-Lingual RAG</text>
+        <text x="516" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10">BM25 + Code Boost</text>
+        <text x="516" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">Vernacular Synonym</text>
+        <text x="516" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">Normalization Engine</text>
+        <text x="516" y="382" text-anchor="middle" fill="#7dd3fc" font-size="9.5">SOP • Ticket • Wiki</text>
+        <text x="516" y="398" text-anchor="middle" fill="#7dd3fc" font-size="9.5">Chat • Live Shift KB</text>
+
+        <rect x="623" y="276" width="182" height="154" rx="10" fill="#152847" stroke="#10b981"/>
+        <text x="714" y="298" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">EnterpriseDB (SQLite)</text>
+        <text x="714" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10">• CMMS Work Orders</text>
+        <text x="714" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">• ERP Spare Parts</text>
+        <text x="714" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">• Machines &amp; Faults</text>
+        <text x="714" y="374" text-anchor="middle" fill="#cbd5e1" font-size="10">• Shift Insights KB</text>
+        <text x="714" y="392" text-anchor="middle" fill="#cbd5e1" font-size="10">• Shift Handover Briefs</text>
+
+        <!-- Tier 3: Google Cloud / Gemini -->
+        <rect x="894" y="20" width="250" height="430" rx="14" fill="#1c1528" stroke="#f43f5e" stroke-width="2"/>
+        <text x="1019" y="48" text-anchor="middle" fill="#fda4af" font-size="14" font-weight="800">GOOGLE GEMINI LIVE</text>
+
+        <rect x="912" y="72" width="214" height="140" rx="10" fill="#281d38" stroke="#f43f5e"/>
+        <text x="1019" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Gemini Live API (v1beta)</text>
+        <text x="1019" y="116" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="JetBrains Mono">gemini-live-2.5-flash-preview</text>
+        <text x="1019" y="140" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Native Audio-to-Audio</text>
+        <text x="1019" y="158" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Adaptive VAD &amp; Barge-In</text>
+        <text x="1019" y="176" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Input/Output Transcripts</text>
+        <text x="1019" y="194" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• 8 Function Declarations</text>
+
+        <rect x="912" y="236" width="214" height="194" rx="10" fill="#141e33" stroke="#38bdf8"/>
+        <text x="1019" y="262" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">Enterprise Scale Path</text>
+        <text x="1019" y="286" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Vertex AI Endpoint</text>
+        <text x="1019" y="306" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Cloud Run Autoscaling</text>
+        <text x="1019" y="326" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Vertex AI Search / AlloyDB</text>
+        <text x="1019" y="346" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• SAP PM / Jira / ServiceNow</text>
+        <text x="1019" y="378" text-anchor="middle" fill="#6ee7b7" font-size="10.5" font-weight="700">VPC + IAM + Audit Logs</text>
+
+        <!-- Bidirectional Arrows -->
+        <line x1="336" y1="112" x2="403" y2="112" stroke="#10b981" stroke-width="2.5" marker-end="url(#arr2g)"/>
+        <line x1="405" y1="210" x2="338" y2="210" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr2)"/>
+        <line x1="825" y1="115" x2="892" y2="115" stroke="#38bdf8" stroke-width="2.5" marker-end="url(#arr2)"/>
+        <line x1="894" y1="165" x2="827" y2="165" stroke="#10b981" stroke-width="2.5" marker-end="url(#arr2g)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 7 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 8: TECHNOLOGIES USED -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Technologies Used in the Solution
+      <span class="slide-tag">Verified Prototype &amp; Cloud Stack</span>
+    </h2>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3><span class="badge b-sky">AI &amp; VOICE</span> Google Gemini Live Stack</h3>
+        <ul class="clean">
+          <li><strong>Gemini Live API:</strong> <code>gemini-live-2.5-flash-preview</code> (v1beta bidirectional WebSocket streaming).</li>
+          <li><strong>Google GenAI Python SDK (<code>google-genai</code> 2.31.0):</strong> <code>client.aio.live.connect(...)</code> with <code>AUDIO</code> response modality.</li>
+          <li><strong>Dual Transcriptions:</strong> <code>input_audio_transcription</code> &amp; <code>output_audio_transcription</code> via <code>AudioTranscriptionConfig</code>.</li>
+          <li><strong>Adaptive VAD &amp; Barge-In:</strong> <code>RealtimeInputConfig</code> with <code>START_OF_ACTIVITY_INTERRUPTS</code> &amp; dynamic <code>StartSensitivity</code>.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3><span class="badge b-em">BACKEND</span> Orchestration, RAG &amp; Storage</h3>
+        <ul class="clean">
+          <li><strong>Python 3.14 + FastAPI + Uvicorn:</strong> Asynchronous <code>/ws/voice</code> WebSocket gateway + REST endpoints (<code>/api/state</code>, <code>/api/reset</code>, <code>/api/rag/search</code>).</li>
+          <li><strong>Cross-Lingual Hybrid RAG:</strong> BM25 lexical scoring + machine/alarm ID entity boosts + Hinglish/Tanglish/Hindi/Marathi technical synonym normalizer.</li>
+          <li><strong>Enterprise Store (SQLite):</strong> Thread-safe persistence for Machines, Technicians, Work Orders, Spare Parts, Reservations, Fault Logs, Shift Insights &amp; Briefs.</li>
+          <li><strong>Validation:</strong> Pydantic v2 schemas + Pytest automated test suite.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3><span class="badge b-vi">FRONTEND</span> Edge Audio &amp; Operator Cockpit</h3>
+        <ul class="clean">
+          <li><strong>React 19 + TypeScript + Vite 6:</strong> Responsive 3-column shop-floor tablet &amp; desktop cockpit.</li>
+          <li><strong>Web Audio API (<code>AudioWorklet</code>):</strong> 16 kHz PCM16 mono mic capture with WebRTC Echo Cancellation, Noise Suppression, and Auto Gain Control.</li>
+          <li><strong>Shop-Floor DSP &amp; Playback:</strong> 120 Hz High-Pass <code>BiquadFilterNode</code> + 24 kHz <code>AudioBufferSourceNode</code> queue with <code>&lt;50 ms</code> barge-in flush.</li>
+          <li><strong>Acoustic Test Mode:</strong> Built-in 80 dB industrial machine hum + broadband hiss simulator.</li>
+        </ul>
+      </div>
+
+      <div class="box dark">
+        <h3><span class="badge b-am">SCALE</span> Google Cloud Production Path</h3>
+        <ul class="clean">
+          <li><strong>Vertex AI Gemini Live:</strong> Enterprise authentication, IAM, VPC Service Controls, and regional data residency.</li>
+          <li><strong>Cloud Run + AlloyDB / Vertex AI Search:</strong> Serverless horizontal scaling for 1,000+ concurrent shop-floor headsets + hybrid vector indexing.</li>
+          <li><strong>Enterprise Connectors:</strong> Bidirectional webhooks/APIs into SAP Plant Maintenance, Jira Service Management, ServiceNow, and Microsoft Teams.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 8 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 9: GEMINI ENTERPRISE & AGENT DESIGN -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Gemini Enterprise Integration &amp; Agent Architecture
+      <span class="slide-tag">Observe &bull; Ground &bull; Speak &bull; Verify &bull; Act &bull; Learn</span>
+    </h2>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>How VPedia FloorOps Uses Gemini Enterprise</h3>
+        <ul class="clean">
+          <li><strong>Unified <code>google-genai</code> Architecture:</strong> Runs identically on AI Studio for rapid prototyping and <strong>Vertex AI (<code>GOOGLE_GENAI_USE_VERTEXAI=true</code>)</strong> for enterprise security, auditability, and zero data retention.</li>
+          <li><strong>Native Multimodal Grounding:</strong> Gemini Live translates vernacular audio directly into structured English technical tool calls (<code>query_en</code>, <code>machine_id</code>, <code>alarm_code</code>) without brittle intermediate translation hops.</li>
+          <li><strong>Real-Time Function Calling Loop:</strong> Server catches <code>response.tool_call</code>, executes enterprise lookups in worker threads, pushes visual evidence cards to the UI, and resolves via <code>session.send_tool_response()</code>.</li>
+        </ul>
+      </div>
+
+      <div class="box">
+        <h3>Agent Safety &amp; Control Guardrails</h3>
+        <ul class="clean">
+          <li><strong>Mandatory Citation Policy:</strong> System instruction requires citing exact document IDs (<code>SOP-CNC-402</code>, <code>TKT-884</code>) plus LOTO safety steps (<code>loto_verified</code>) before mechanical work.</li>
+          <li><strong>Backend-Enforced Confirm &rarr; Execute &rarr; Verify:</strong> Mutating calls stage a <code>PendingAction</code> (<code>ACT-*</code>, 120s TTL) with zero DB mutation; only explicit spoken/tap confirmation executes via Live CMMS REST and runs a post-write <code>GET</code> verification receipt.</li>
+          <li><strong>Acoustic Barge-In Discipline:</strong> PPE DSP (<code>120 Hz</code> HPF + <code>2.2 kHz</code> boost) + <code>START_SENSITIVITY_LOW</code> VAD yields 0 idle false triggers and <code>&lt;50 ms</code> barge-in flush.</li>
+        </ul>
+      </div>
+    </div>
+
+    <table class="clean-table">
+      <thead>
+        <tr>
+          <th>Tool Name</th>
+          <th>Mode</th>
+          <th>Trigger &amp; Enterprise Effect</th>
+          <th>Confirmation Policy</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="mono"><strong>search_enterprise_knowledge</strong></td>
+          <td><span class="badge b-sky">READ</span></td>
+          <td>Cross-lingual search across SOPs, Tickets, Wikis, Shift Chats &amp; Live KB</td>
+          <td>Auto-runs mid-turn</td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>check_spare_inventory</strong></td>
+          <td><span class="badge b-sky">READ</span></td>
+          <td>Queries ERP stock counts, warehouse/bin location &amp; lead time</td>
+          <td>Auto-runs mid-turn</td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>create_work_order</strong> / <strong>reserve_spare_part</strong></td>
+          <td><span class="badge b-ro">WRITE</span></td>
+          <td>Inserts CMMS <code>WO-2026-*</code>, decrements stock &amp; triggers low-stock alerts</td>
+          <td><strong>Spoken Read-Back Required</strong></td>
+        </tr>
+        <tr>
+          <td class="mono"><strong>capture_shift_insight</strong> / <strong>generate_shareable_handover</strong></td>
+          <td><span class="badge b-em">BONUS</span></td>
+          <td>Indexes spoken workaround into live RAG &amp; compiles <code>.md</code> shift brief</td>
+          <td>Quick confirm / on-demand</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 9 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 10: ESTIMATED IMPLEMENTATION COST & ROI -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Estimated Implementation Cost &amp; Unit Economics
+      <span class="slide-tag">Commercial Viability at Scale</span>
+    </h2>
+
+    <div class="grid-4">
+      <div class="stat-card"><div class="stat-num">₹2.10</div><div class="stat-lbl">Variable AI Cost / Resolved Query (~$0.025)</div></div>
+      <div class="stat-card" style="border-top-color: var(--emerald);"><div class="stat-num">86+ hrs</div><div class="stat-lbl">Technician Time Saved / Month (10 Lines)</div></div>
+      <div class="stat-card" style="border-top-color: var(--amber);"><div class="stat-num">₹7.80 L</div><div class="stat-lbl">Net Attributed Monthly Downtime Savings</div></div>
+      <div class="stat-card" style="border-top-color: var(--violet);"><div class="stat-num">79.8%</div><div class="stat-lbl">SaaS Gross Margin (&lt;2 Wk Payback)</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="box">
+        <h3>Implementation &amp; Monthly Operating Cost Breakdown</h3>
+        <table class="clean-table">
+          <thead>
+            <tr><th>Cost Component</th><th>Prototype / Pilot</th><th>Production (10-Line Plant)</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Gemini Live API Usage</strong></td>
+              <td>~₹150 / hackathon test</td>
+              <td><strong>₹1,092 / mo</strong> (520 queries × ₹2.10)</td>
+            </tr>
+            <tr>
+              <td><strong>Cloud Run + DB / Vector Infra</strong></td>
+              <td>Local FastAPI + SQLite (₹0)</td>
+              <td><strong>₹8,000 / mo</strong> (GCP Cloud Run + AlloyDB)</td>
+            </tr>
+            <tr>
+              <td><strong>ERP / CMMS Connector Setup</strong></td>
+              <td>Built-in SQLite mock</td>
+              <td><strong>₹1.5–2.5 Lakh</strong> one-time onboarding</td>
+            </tr>
+            <tr>
+              <td><strong>Hardware / Floor Devices</strong></td>
+              <td>Existing Android / browser</td>
+              <td>Optional rugged BT neckband (~₹2.5k/tech)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box dark">
+        <h3>Measurable ROI Model (Conservative 10-Line Plant)</h3>
+        <ul class="clean">
+          <li><strong>Baseline Friction:</strong> 20 faults/day × 26 days = <strong>520 incidents/month</strong>, averaging 15 min lookup + terminal switching each.</li>
+          <li><strong>Time Saved with FloorOps:</strong> 65–70% faster resolution (<strong>10 min saved/incident</strong> = 5,200 min/month).</li>
+          <li><strong>Financial Value:</strong> At ₹1,000/min blended downtime cost (gross ₹52L/mo) and a conservative <strong>15% bottleneck attribution</strong> = <strong>₹7.80 Lakh/month net savings</strong>.</li>
+          <li><strong>Unit Economics:</strong> Priced at ₹4,500/line/month (<strong>₹45,000/plant/mo</strong>) vs. ₹9,092 monthly COGS &rarr; <strong>79.8% gross margin</strong> and <strong>17x customer ROI</strong>.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 10 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 11: HACKATHON REQUIREMENTS COVERAGE -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Hackathon Requirements &amp; Live Demo Verification
+      <span class="slide-tag">100% Rubric Coverage + Bonus Extensions</span>
+    </h2>
+
+    <table class="clean-table" style="font-size: 13.5px;">
+      <thead>
+        <tr>
+          <th style="width: 24%;">Expected Deliverable</th>
+          <th style="width: 48%;">VPedia FloorOps Implementation</th>
+          <th style="width: 28%;">Live Verification / Proof</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>1. Live Voice + Interruption</strong></td>
+          <td>Full-duplex 16 kHz / 24 kHz WebSocket proxy to Gemini Live API with <code>START_OF_ACTIVITY_INTERRUPTS</code> + 15s Idle-Noise FTR test.</td>
+          <td>Measured <code>&lt;50 ms</code> flush + 0 false triggers (<code>TS-VOICE-06</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>2. Hinglish / Tanglish / Marathi + PPE Noise</strong></td>
+          <td>Mic-mixed <strong>82 dB CNC / 85 dB Press</strong> noise + PPE DSP (<code>120 Hz</code> HPF + <code>2.2 kHz</code> speech boost) + <code>START_SENSITIVITY_LOW</code> VAD.</td>
+          <td>Live Est. SNR + <code>TS-VOICE-06</code> DSP attenuation proof.</td>
+        </tr>
+        <tr>
+          <td><strong>3. Grounded Response &amp; Multimodal</strong></td>
+          <td>Vernacular expansion (<em>garam</em>, <em>satham</em>, <em>hotoy</em>) across SOP, Ticket, Wiki, Chat + camera snapshot (<code>Snap</code>) inspection.</td>
+          <td>Semantic Normalization + 4 Citation Cards + WS image relay.</td>
+        </tr>
+        <tr>
+          <td><strong>4. Live CMMS/ERP + Confirm-Execute-Verify</strong></td>
+          <td>Standalone REST CMMS/ERP (<code>X-Idempotency-Key</code>, <code>409 Conflict</code> lock), staged <code>PendingAction</code> (<code>ACT-*</code>), &amp; post-write <code>GET</code> verify.</td>
+          <td><code>EXT-WO-2026-*</code> + green <strong>Verified (HTTP 200)</strong> receipt.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Visible Latency &amp; Verified Quality</strong></td>
+          <td>Live HUD tracking Voice TTFB ms, RAG ms, flush ms, SNR dB, grounding %, and interactive plant ROI sliders.</td>
+          <td><strong>13/13 <code>pytest</code> passing</strong> (1.48s); Vite build passing (1.72s).</td>
+        </tr>
+        <tr>
+          <td><strong>6. Bonus: Knowledge Capture &amp; Output</strong></td>
+          <td>Technicians speak shift tips into live searchable KB + generate personalized Shift Handover Briefs (with escalations &amp; QA holds).</td>
+          <td><code>KB-SHIFT-02</code> indexed live + downloadable <code>.md</code> brief.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="box" style="background: #ecfdf5; border-color: #a7f3d0;">
+      <p style="color: #065f46; font-weight: 600;">
+        Live 3-Minute Demo Flow: Toggle 80 dB Noise ON &rarr; Ask Hinglish CNC ALM-402 question &rarr; Inspect 4-source citations &rarr;
+        Interrupt mid-sentence to request PV-14 reservation + Work Order for Ramesh &rarr; Speak "Haan confirm" &rarr; Capture tip &amp; export Shift C Handover Brief.
+      </p>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 11 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 12: THANK YOU -->
+<section class="slide event-banner-bg" style="justify-content: center; align-items: center; text-align: center; padding: 48px;">
+  <div style="display: flex; flex-direction: column; align-items: center; gap: 14px;">
+    <div style="font-size: 22px; font-weight: 800; letter-spacing: 0.04em;">YOURSTORY</div>
+    <div style="font-size: 12px; letter-spacing: 0.16em; opacity: 0.85;">PRESENTS</div>
+    <div style="font-size: 50px; font-weight: 700; display: flex; align-items: center; gap: 14px; margin: 6px 0;">
+      <span>Build with</span>
+      <svg width="40" height="40" viewBox="0 0 24 24">
+        <path fill="url(#gem1)" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/>
+      </svg>
+      <span>Google Gemini</span>
+    </div>
+    <div style="font-size: 22px; opacity: 0.92;">Shape What's Next</div>
+    <div style="margin-top: 10px; display: flex; gap: 32px; font-size: 14px; opacity: 0.9;">
+      <span>WITH SUPPORT FROM <strong style="font-size:17px;">Google Cloud</strong></span>
+      <span>POWERED BY <strong style="font-size:17px;">H2S</strong></span>
+    </div>
+
+    <div style="font-size: 64px; font-weight: 700; margin-top: 26px; letter-spacing: -0.02em;">Thank you</div>
+    <div style="font-size: 18px; color: #7dd3fc; font-weight: 600; margin-top: 4px;">
+      Team V-Pedia &bull; Team Leader: Nidhi Sharma &bull; VPedia FloorOps
+    </div>
+  </div>
+</section>
+
+</body>
+</html>
