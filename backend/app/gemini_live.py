@@ -226,109 +226,114 @@ class GeminiLiveBridge:
                                 await session.send_realtime_input(audio_stream_end=True)
 
                 async def downstream_loop() -> None:
-                    async for response in session.receive():
-                        server_content = response.server_content
-                        if server_content:
-                            if server_content.interrupted:
-                                turn_metrics["first_audio_sent"] = False
-                                turn_metrics["last_user_activity_ts"] = time.perf_counter()
-                                snap = acoustic_tracker.record_barge_in()
-                                await websocket.send_json({"type": "interrupted", "acoustic_metrics": snap})
+                    while True:
+                        received_any = False
+                        async for response in session.receive():
+                            received_any = True
+                            server_content = response.server_content
+                            if server_content:
+                                if server_content.interrupted:
+                                    turn_metrics["first_audio_sent"] = False
+                                    turn_metrics["last_user_activity_ts"] = time.perf_counter()
+                                    snap = acoustic_tracker.record_barge_in()
+                                    await websocket.send_json({"type": "interrupted", "acoustic_metrics": snap})
 
-                            if server_content.input_transcription and server_content.input_transcription.text:
-                                txt = server_content.input_transcription.text
-                                if acoustic_tracker.idle_active and txt.strip():
-                                    snap = acoustic_tracker.record_false_trigger("transcript_during_idle_noise")
-                                    await websocket.send_json({"type": "acoustic_metrics", "metrics": snap})
-                                turn_metrics["last_user_activity_ts"] = time.perf_counter()
-                                turn_metrics["first_audio_sent"] = False
-                                await websocket.send_json(
-                                    {
-                                        "type": "transcript",
-                                        "role": "user",
-                                        "text": txt,
-                                        "final": bool(getattr(server_content.input_transcription, "finished", False)),
-                                    }
-                                )
-
-                            if server_content.output_transcription and server_content.output_transcription.text:
-                                await websocket.send_json(
-                                    {
-                                        "type": "transcript",
-                                        "role": "assistant",
-                                        "text": server_content.output_transcription.text,
-                                        "final": bool(getattr(server_content.output_transcription, "finished", False)),
-                                    }
-                                )
-
-                            if server_content.model_turn and server_content.model_turn.parts:
-                                for part in server_content.model_turn.parts:
-                                    if part.inline_data and part.inline_data.data:
-                                        if not turn_metrics["first_audio_sent"]:
-                                            turn_metrics["first_audio_sent"] = True
-                                            base_ts = turn_metrics["last_user_activity_ts"]
-                                            ttfb_ms = (
-                                                round((time.perf_counter() - base_ts) * 1000, 1)
-                                                if base_ts
-                                                else 0.0
-                                            )
-                                            await websocket.send_json(
-                                                {
-                                                    "type": "latency",
-                                                    "ttfb_ms": ttfb_ms,
-                                                    "rag_ms": turn_metrics["rag_ms"],
-                                                    "tool_ms": turn_metrics["tool_ms"],
-                                                }
-                                            )
-                                        await websocket.send_bytes(part.inline_data.data)
-
-                            if server_content.turn_complete:
-                                turn_metrics["last_user_activity_ts"] = None
-                                turn_metrics["first_audio_sent"] = False
-                                await websocket.send_json({"type": "turn_complete"})
-
-                        if response.tool_call and response.tool_call.function_calls:
-                            function_responses: list[types.FunctionResponse] = []
-                            for fc in response.tool_call.function_calls:
-                                fc_args = dict(fc.args) if fc.args else {}
-                                await websocket.send_json(
-                                    {"type": "tool_start", "tool": fc.name, "args": fc_args}
-                                )
-                                exec_out = await asyncio.to_thread(self.tool_router.execute, fc.name, fc_args)
-                                turn_metrics["tool_ms"] = round(
-                                    turn_metrics["tool_ms"] + exec_out["tool_ms"], 2
-                                )
-                                if fc.name == "search_enterprise_knowledge":
-                                    turn_metrics["rag_ms"] = exec_out["result"].get("rag_ms", 0.0)
-
-                                for ev in exec_out["ui_events"]:
-                                    await websocket.send_json(ev)
-
-                                if exec_out["is_mutating"] and exec_out["result"].get("success"):
+                                if server_content.input_transcription and server_content.input_transcription.text:
+                                    txt = server_content.input_transcription.text
+                                    if acoustic_tracker.idle_active and txt.strip():
+                                        snap = acoustic_tracker.record_false_trigger("transcript_during_idle_noise")
+                                        await websocket.send_json({"type": "acoustic_metrics", "metrics": snap})
+                                    turn_metrics["last_user_activity_ts"] = time.perf_counter()
+                                    turn_metrics["first_audio_sent"] = False
                                     await websocket.send_json(
-                                        {"type": "state_snapshot", "state": self.connector.get_full_state()}
+                                        {
+                                            "type": "transcript",
+                                            "role": "user",
+                                            "text": txt,
+                                            "final": bool(getattr(server_content.input_transcription, "finished", False)),
+                                        }
                                     )
 
-                                function_responses.append(
-                                    types.FunctionResponse(
-                                        id=fc.id,
-                                        name=fc.name,
-                                        response={"result": exec_out["result"]},
+                                if server_content.output_transcription and server_content.output_transcription.text:
+                                    await websocket.send_json(
+                                        {
+                                            "type": "transcript",
+                                            "role": "assistant",
+                                            "text": server_content.output_transcription.text,
+                                            "final": bool(getattr(server_content.output_transcription, "finished", False)),
+                                        }
                                     )
+
+                                if server_content.model_turn and server_content.model_turn.parts:
+                                    for part in server_content.model_turn.parts:
+                                        if part.inline_data and part.inline_data.data:
+                                            if not turn_metrics["first_audio_sent"]:
+                                                turn_metrics["first_audio_sent"] = True
+                                                base_ts = turn_metrics["last_user_activity_ts"]
+                                                ttfb_ms = (
+                                                    round((time.perf_counter() - base_ts) * 1000, 1)
+                                                    if base_ts
+                                                    else 0.0
+                                                )
+                                                await websocket.send_json(
+                                                    {
+                                                        "type": "latency",
+                                                        "ttfb_ms": ttfb_ms,
+                                                        "rag_ms": turn_metrics["rag_ms"],
+                                                        "tool_ms": turn_metrics["tool_ms"],
+                                                    }
+                                                )
+                                            await websocket.send_bytes(part.inline_data.data)
+
+                                if server_content.turn_complete:
+                                    turn_metrics["last_user_activity_ts"] = None
+                                    turn_metrics["first_audio_sent"] = False
+                                    await websocket.send_json({"type": "turn_complete"})
+
+                            if response.tool_call and response.tool_call.function_calls:
+                                function_responses: list[types.FunctionResponse] = []
+                                for fc in response.tool_call.function_calls:
+                                    fc_args = dict(fc.args) if fc.args else {}
+                                    await websocket.send_json(
+                                        {"type": "tool_start", "tool": fc.name, "args": fc_args}
+                                    )
+                                    exec_out = await asyncio.to_thread(self.tool_router.execute, fc.name, fc_args)
+                                    turn_metrics["tool_ms"] = round(
+                                        turn_metrics["tool_ms"] + exec_out["tool_ms"], 2
+                                    )
+                                    if fc.name == "search_enterprise_knowledge":
+                                        turn_metrics["rag_ms"] = exec_out["result"].get("rag_ms", 0.0)
+
+                                    for ev in exec_out["ui_events"]:
+                                        await websocket.send_json(ev)
+
+                                    if exec_out["is_mutating"] and exec_out["result"].get("success"):
+                                        await websocket.send_json(
+                                            {"type": "state_snapshot", "state": self.connector.get_full_state()}
+                                        )
+
+                                    function_responses.append(
+                                        types.FunctionResponse(
+                                            id=fc.id,
+                                            name=fc.name,
+                                            response={"result": exec_out["result"]},
+                                        )
+                                    )
+
+                                await session.send_tool_response(function_responses=function_responses)
+
+                            if response.usage_metadata:
+                                usage = response.usage_metadata
+                                await websocket.send_json(
+                                    {
+                                        "type": "usage",
+                                        "total_token_count": getattr(usage, "total_token_count", 0) or 0,
+                                        "prompt_token_count": getattr(usage, "prompt_token_count", 0) or 0,
+                                        "response_token_count": getattr(usage, "response_token_count", 0) or 0,
+                                    }
                                 )
-
-                            await session.send_tool_response(function_responses=function_responses)
-
-                        if response.usage_metadata:
-                            usage = response.usage_metadata
-                            await websocket.send_json(
-                                {
-                                    "type": "usage",
-                                    "total_token_count": getattr(usage, "total_token_count", 0) or 0,
-                                    "prompt_token_count": getattr(usage, "prompt_token_count", 0) or 0,
-                                    "response_token_count": getattr(usage, "response_token_count", 0) or 0,
-                                }
-                            )
+                        if not received_any:
+                            break
 
                 up_task = asyncio.create_task(upstream_loop())
                 down_task = asyncio.create_task(downstream_loop())

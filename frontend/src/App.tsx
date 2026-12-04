@@ -219,6 +219,7 @@ export default function App() {
 
   const connectAndStartMic = async () => {
     setErrorMsg(null);
+    playerRef.current?.unlock();
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
     const wsUrl = `${proto}://${window.location.host}/ws/voice?noisy_mode=${noisyMicFilter}`;
     const ws = new WebSocket(wsUrl);

@@ -61,6 +61,10 @@ export class PcmPlayerQueue {
     return this.ctx;
   }
 
+  unlock(): void {
+    this.ensureContext();
+  }
+
   enqueuePcm24k(buffer: ArrayBuffer): void {
     const ctx = this.ensureContext();
     const int16 = new Int16Array(buffer);
