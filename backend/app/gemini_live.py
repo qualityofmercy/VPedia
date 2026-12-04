@@ -93,7 +93,7 @@ class GeminiLiveBridge:
         await websocket.accept()
 
         api_key = os.getenv("GEMINI_API_KEY", "").strip()
-        use_vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() == "true"
+        use_vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").strip().lower() == "true"
         if not api_key and not use_vertex:
             await websocket.send_json(
                 {
@@ -105,10 +105,20 @@ class GeminiLiveBridge:
             await websocket.close(code=1008)
             return
 
-        model = (model_override or os.getenv("GEMINI_LIVE_MODEL") or "gemini-live-2.5-flash-preview").strip()
-        client_kwargs: dict[str, Any] = {"http_options": {"api_version": "v1beta"}}
-        if api_key and not use_vertex:
-            client_kwargs["api_key"] = api_key
+        default_model = "gemini-live-2.5-flash-native-audio" if use_vertex else "gemini-live-2.5-flash-preview"
+        model = (model_override or os.getenv("GEMINI_LIVE_MODEL") or default_model).strip()
+        if use_vertex:
+            client_kwargs: dict[str, Any] = {
+                "vertexai": True,
+                "project": os.getenv("GOOGLE_CLOUD_PROJECT", "").strip() or None,
+                "location": os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1").strip(),
+                "http_options": {"api_version": "v1beta1"},
+            }
+        else:
+            client_kwargs = {
+                "api_key": api_key,
+                "http_options": {"api_version": "v1beta"},
+            }
 
         client = genai.Client(**client_kwargs)
         config = self._build_config(noisy_mode=noisy_mode, voice_name=voice_name)

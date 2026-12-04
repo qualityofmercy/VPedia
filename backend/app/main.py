@@ -66,7 +66,7 @@ class ToolInvokeRequest(BaseModel):
 @app.get("/api/health")
 def health() -> dict[str, Any]:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    use_vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").lower() == "true"
+    use_vertex = os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "").strip().lower() == "true"
     return {
         "status": "ok",
         "gemini_configured": bool(api_key or use_vertex),
