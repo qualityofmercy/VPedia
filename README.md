@@ -1,6 +1,11 @@
 # VPedia FloorOps — Real-Time Vernacular Voice Knowledge & Action Agent
 
-Built by **Team VPedia** for real-time, hands-free manufacturing plant-floor troubleshooting and CMMS/ERP action execution using the **Gemini Live API** (`google-genai` Python SDK + FastAPI WebSocket proxy + React/Vite Web Audio cockpit).
+Built by **Team V-Pedia** for real-time, hands-free manufacturing plant-floor troubleshooting and CMMS/ERP action execution using the **Gemini Live API on Vertex AI** (`google-genai` Python SDK + FastAPI WebSocket proxy + React/Vite Web Audio cockpit).
+
+### Live Deployment (Google Cloud Run — `asia-south1`)
+* **VPedia FloorOps Voice Cockpit:** https://vpedia-floorops-614616088622.asia-south1.run.app
+* **External Live CMMS & ERP REST API (Swagger):** https://vpedia-cmms-614616088622.asia-south1.run.app/docs
+* **GitHub Repository:** https://github.com/qualityofmercy/VPedia
 
 ---
 

@@ -157,9 +157,16 @@ def test_technician_shift_guard_triage_escalation_and_qa_hold(temp_env) -> None:
     assert qh["result"]["success"] is True
     assert qh["result"]["quality_hold"]["status"] == "HOLD_ACTIVE"
 
-    # TS-ACT-14: Store-B bin navigation
+    # TS-ACT-14: Store-B bin navigation + fuzzy phonetic part-ID matching
     bins = router.execute("check_spare_inventory", {"part_query": "FLT-CH09", "warehouse_hint": "Store-B"})
     assert bins["result"]["parts"][0]["bin_location"] == "Rack R1-A4"
+
+    fuzzy_belt = router.execute("reserve_spare_part", {"part_id": "BLTH t d 5m", "quantity": 1, "requested_by": "Priya"})
+    assert fuzzy_belt["result"]["success"] is True
+    assert fuzzy_belt["result"]["reservation"]["part_id"] == "BLT-HTD5M"
+
+    fuzzy_pv = router.execute("check_spare_inventory", {"part_query": "pv 14"})
+    assert fuzzy_pv["result"]["parts"][0]["part_id"] == "PV-14"
 
     state = db.get_full_state()
     assert len(state["supervisor_escalations"]) == 1

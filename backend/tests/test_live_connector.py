@@ -178,3 +178,9 @@ def test_ts_live_02_concurrent_spare_reservation_optimistic_lock(live_env) -> No
     item = connector.get_inventory_item("SEAL-HP40")
     assert item is not None
     assert item["qty_available"] == 0
+
+    # Verify fuzzy phonetic part-ID resolution over Live REST ('BLTH t d 5m' -> 'BLT-HTD5M')
+    fuzzy_res = connector.reserve_spare_part(part_id="BLTH t d 5m", quantity=1, requested_by="Priya")
+    assert fuzzy_res["success"] is True
+    assert fuzzy_res["reservation"]["part_id"] == "BLT-HTD5M"
+    assert connector.get_inventory_item("blt htd 5m")["part_id"] == "BLT-HTD5M"

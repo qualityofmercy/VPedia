@@ -18,6 +18,8 @@ from typing import Any, Iterator
 from fastapi import FastAPI, Header, HTTPException, Response
 from pydantic import BaseModel, Field
 
+from app.enterprise_db import resolve_part_id
+
 IST = timezone(timedelta(hours=5, minutes=30))
 DATA_DIR = Path(__file__).resolve().parent / "app" / "data"
 SEED_PATH = DATA_DIR / "seed_enterprise.json"
@@ -518,6 +520,8 @@ def search_inventory(part_query: str = "", warehouse_hint: str | None = None) ->
     raw_upper = part_query.strip().upper()
     with store._lock, store._connect() as conn:
         rows = [dict(r) for r in conn.execute("SELECT * FROM spare_parts")]
+    known_ids = [r["part_id"] for r in rows]
+    fuzzy_pid = resolve_part_id(part_query, known_ids) if part_query.strip() else ""
     matches = []
     for r in rows:
         part = dict(r)
@@ -529,7 +533,9 @@ def search_inventory(part_query: str = "", warehouse_hint: str | None = None) ->
         hay = " ".join(
             [part["part_id"], part["name"], part["category"], part["warehouse"], " ".join(part["compatible_machines"])]
         ).lower()
-        score = 10 if (raw_upper and raw_upper in part["part_id"].upper()) else 0
+        score = 15 if (fuzzy_pid and part["part_id"].upper() == fuzzy_pid.upper()) else 0
+        if raw_upper and raw_upper in part["part_id"].upper():
+            score += 10
         score += sum(2 for tok in tokens if tok in hay)
         if warehouse_hint and warehouse_hint.lower() in part["warehouse"].lower():
             score += 1
@@ -543,7 +549,9 @@ def search_inventory(part_query: str = "", warehouse_hint: str | None = None) ->
 @app.get("/api/v1/inventory/{part_id}")
 def get_inventory_item(part_id: str) -> dict[str, Any]:
     with store._lock, store._connect() as conn:
-        row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (part_id.strip().upper(),)).fetchone()
+        known_ids = [r["part_id"] for r in conn.execute("SELECT part_id FROM spare_parts").fetchall()]
+        norm_part = resolve_part_id(part_id, known_ids)
+        row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part.upper(),)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail=f"Spare part '{part_id}' not found")
     d = dict(row)
@@ -699,14 +707,15 @@ def reserve_spare(
     x_idempotency_key: str | None = Header(default=None),
 ) -> dict[str, Any]:
     qty = max(1, int(body.quantity))
-    norm_part = body.part_id.strip().upper()
     with store._lock, store._connect() as conn:
         cached = store._get_idempotent(conn, x_idempotency_key)
         if cached:
             response.status_code = cached[0]
             return {**cached[1], "idempotent_replay": True}
 
-        row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part,)).fetchone()
+        known_ids = [r["part_id"] for r in conn.execute("SELECT part_id FROM spare_parts").fetchall()]
+        norm_part = resolve_part_id(body.part_id, known_ids)
+        row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part.upper(),)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail=f"Spare part '{body.part_id}' not found")
         available = int(row["qty_available"])
@@ -762,10 +771,11 @@ def reserve_spare(
 
 @app.post("/api/v1/purchase-requisitions", status_code=201)
 def create_purchase_req(body: PurchaseReqIn) -> dict[str, Any]:
-    norm_part = body.part_id.strip().upper()
     qty = max(1, int(body.quantity))
     with store._lock, store._connect() as conn:
-        row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part,)).fetchone()
+        known_ids = [r["part_id"] for r in conn.execute("SELECT part_id FROM spare_parts").fetchall()]
+        norm_part = resolve_part_id(body.part_id, known_ids)
+        row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part.upper(),)).fetchone()
         if not row:
             raise HTTPException(status_code=404, detail=f"Spare part '{body.part_id}' not found")
         cnt = int(conn.execute("SELECT COUNT(*) AS cnt FROM purchase_requisitions").fetchone()["cnt"])

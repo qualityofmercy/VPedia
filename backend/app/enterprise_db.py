@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import difflib
 import json
+import re
 import sqlite3
 import threading
 from contextlib import contextmanager
@@ -18,6 +20,24 @@ DEFAULT_DB_PATH = DATA_DIR / "floorops.db"
 
 def _now_iso() -> str:
     return datetime.now(IST).isoformat(timespec="seconds")
+
+
+def resolve_part_id(raw_part_id: str, known_part_ids: list[str]) -> str:
+    """Resolve phonetic / spaced / hyphen-dropped spoken part IDs (e.g. 'PV 14', 'BLTH t d 5m' -> 'BLT-HTD5M')."""
+    cleaned = raw_part_id.strip().upper()
+    if not cleaned or not known_part_ids:
+        return cleaned
+    for pid in known_part_ids:
+        if pid.upper() == cleaned:
+            return pid
+    compact = re.sub(r"[^A-Z0-9]", "", cleaned)
+    compact_map = {re.sub(r"[^A-Z0-9]", "", pid.upper()): pid for pid in known_part_ids}
+    if compact in compact_map:
+        return compact_map[compact]
+    matches = difflib.get_close_matches(compact, list(compact_map.keys()), n=1, cutoff=0.72)
+    if matches:
+        return compact_map[matches[0]]
+    return cleaned
 
 
 class EnterpriseDB:
@@ -428,6 +448,9 @@ class EnterpriseDB:
         with self._lock, self._connect() as conn:
             rows = [dict(r) for r in conn.execute("SELECT * FROM spare_parts")]
 
+        known_ids = [r["part_id"] for r in rows]
+        fuzzy_pid = resolve_part_id(part_query, known_ids)
+
         matches: list[tuple[int, dict[str, Any]]] = []
         for r in rows:
             part = dict(r)
@@ -443,6 +466,8 @@ class EnterpriseDB:
                 ]
             ).lower()
             score = 0
+            if part["part_id"].upper() == fuzzy_pid.upper():
+                score += 15
             if raw_upper and raw_upper in part["part_id"].upper():
                 score += 10
             for tok in tokens:
@@ -630,9 +655,10 @@ class EnterpriseDB:
         requested_by: str = "Floor Technician",
     ) -> dict[str, Any]:
         qty = max(1, int(quantity))
-        norm_part = part_id.strip().upper()
         with self._lock, self._connect() as conn:
-            row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part,)).fetchone()
+            known_ids = [r["part_id"] for r in conn.execute("SELECT part_id FROM spare_parts").fetchall()]
+            norm_part = resolve_part_id(part_id, known_ids)
+            row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part.upper(),)).fetchone()
             if not row:
                 return {"success": False, "error": f"Spare part '{part_id}' not found"}
             available = int(row["qty_available"])
@@ -768,10 +794,11 @@ class EnterpriseDB:
         reason: str = "Stock hit reorder threshold",
         requested_by: str = "Floor Technician",
     ) -> dict[str, Any]:
-        norm_part = part_id.strip().upper()
         qty = max(1, int(quantity))
         with self._lock, self._connect() as conn:
-            row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part,)).fetchone()
+            known_ids = [r["part_id"] for r in conn.execute("SELECT part_id FROM spare_parts").fetchall()]
+            norm_part = resolve_part_id(part_id, known_ids)
+            row = conn.execute("SELECT * FROM spare_parts WHERE UPPER(part_id) = ?", (norm_part.upper(),)).fetchone()
             if not row:
                 return {"success": False, "error": f"Spare part '{part_id}' not found"}
             cnt = int(conn.execute("SELECT COUNT(*) AS cnt FROM purchase_requisitions").fetchone()["cnt"])

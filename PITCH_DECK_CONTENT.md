@@ -134,4 +134,7 @@
 ## Slide 12 — Thank You
 **Thank You!**  
 **Team V-Pedia** | Team Leader: **Nidhi Sharma**  
-*VPedia FloorOps — Built with Google Gemini & Google Cloud*
+*VPedia FloorOps — Built with Google Gemini & Google Cloud*  
+* **Live App (Cloud Run):** https://vpedia-floorops-614616088622.asia-south1.run.app  
+* **Live External CMMS/ERP API:** https://vpedia-cmms-614616088622.asia-south1.run.app/docs  
+* **GitHub:** https://github.com/qualityofmercy/VPedia
