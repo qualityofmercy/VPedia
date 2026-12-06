@@ -70,42 +70,52 @@
 
 ---
 
-## Slide 7 — Architecture Diagram
+## Slide 7 — Mobile-First Floor UI (4 Split Views for Technicians)
+Automatically activates on phones/tablets (`<900px`) with a top-bar toggle to switch between **Mobile View** and **Dashboard View**:
+1. **Voice Tab:** Oversized glove-friendly **Start Hands-Free Voice** hero button, live Voice Orb & SNR meter, **Interrupt / Flush**, inline **Pending Confirmation Card (`ACT-*` Confirm / Cancel)**, live Marathi/Hinglish/Tanglish transcripts, and Camera **Snap**.
+2. **Actions Tab:** Full **Confirm -> Execute -> Verify** history with green `Verified in Live CMMS/ERP (HTTP 200)` receipts, grounded 4-source citations, fuzzy phonetic part-ID resolution (`BLTH t d 5m -> BLT-HTD5M`), and one-tap **Handover Brief**.
+3. **My Status Tab:** Operator switcher (`Ramesh Verma • Line 3`, `Karthik Sundaram • Line 2`, `Priya Deshmukh • Line 1`, `All Lines`) filtering directly owned machinery, active alarms, downtime burn (`₹/min`), assigned Work Orders, Escalations/QA Holds, and line spares.
+4. **Test Device Tab:** 2-step **Shop-Floor Placement Test** using live Web Audio FFT (`<140 Hz` rumble vs `0.3–3.4 kHz` speech band) — measures 5s machine noise floor + 5s voice from working spot and outputs an **`EXCELLENT` / `ACCEPTABLE` / `POOR — Move Closer`** placement verdict + 15s live Gemini FTR test.
+
+---
+
+## Slide 8 — Architecture Diagram
 * **Client Layer (Browser — React 19 + Vite + TypeScript):**
-  * `MicCaptureManager` (AudioWorklet 16 kHz PCM16 + 120 Hz high-pass) & `PlantNoiseSimulator` (80 dB industrial audio bed)
-  * `PcmPlayerQueue` (24 kHz PCM16 scheduled ring buffer + instant barge-in `.flush()`)
-  * Cockpit UI + WebSocket client (`/ws/voice`) + REST client (`/api/state`, `/api/reset`, `/api/rag/search`)
-* **Backend Layer (Python 3.14 + FastAPI + Uvicorn):**
-  * `GeminiLiveBridge`: Bidirectional WebSocket proxy managing `google-genai` `AsyncSession`, latency timers, `interrupted` propagation, and `usage_metadata`.
-  * `ToolRouter` + `PendingActionManager`: Enforces 3-phase **Confirm -> Execute -> Verify** (`AWAITING_CONFIRMATION -> EXECUTED -> VERIFIED | CANCELLED | EXPIRED`) with 120s TTL and post-write `GET` parity receipts.
+  * **Mobile-First 4-Tab UI (`Voice`, `Actions`, `My Status`, `Test Device`)** + Desktop 3-column floor dashboard toggle
+  * `MicCaptureManager` (AudioWorklet 16 kHz PCM16 + `120 Hz` HPF + `2.2 kHz` boost) & `PlantNoiseSimulator` (82/85 dB industrial audio bed)
+  * `PcmPlayerQueue` (24 kHz PCM16 scheduled ring buffer + `.unlock()` + instant barge-in `.flush()`) + Web Audio FFT Placement Test
+  * WebSocket client (`/ws/voice`) + REST client (`/api/state`, `/api/reset`, `/api/rag/search`)
+* **Backend Layer (Google Cloud Run `asia-south1` — FastAPI + Uvicorn):**
+  * `GeminiLiveBridge`: Bidirectional WebSocket proxy (`while True:` multi-turn `session.receive()`), latency timers, `interrupted` propagation, camera frame relay, and `usage_metadata`.
+  * `ToolRouter` + `PendingActionManager`: Enforces 3-phase **Confirm -> Execute -> Verify** (`AWAITING_CONFIRMATION -> EXECUTED -> VERIFIED | CANCELLED | EXPIRED`) with 120s TTL, fuzzy phonetic part-ID matching (`BLTH t d 5m -> BLT-HTD5M`, `PV 14 -> PV-14`), and post-write `GET` parity receipts.
   * `CrossLingualKnowledgeBase`: BM25 + code-boost + Hinglish/Tanglish/Marathi vernacular synonym normalization across static docs and live `shift_insights`.
-  * `CmmsErpConnector` (`LiveRestConnector` + `LocalSqliteConnector` fallback): Connects over HTTP REST (`X-Idempotency-Key`, `409 Conflict` optimistic locking) to standalone External CMMS/ERP REST service (`external_cmms_server.py`).
-* **Google Cloud / Gemini Layer:**
-  * **Gemini Live API** (`gemini-live-2.5-flash-preview` via `v1beta` / Vertex AI ready) providing native audio-to-audio streaming, multimodal camera snapshot inspection, VAD turn-taking, transcription, and 16 function declarations.
+  * `CmmsErpConnector` (`LiveRestConnector` + `LocalSqliteConnector` fallback): Connects over HTTP REST (`X-Idempotency-Key`, `409 Conflict` optimistic locking) to standalone External CMMS/ERP Cloud Run service (`vpedia-cmms`).
+* **Google Cloud / Vertex AI Layer:**
+  * **Vertex AI Gemini Live API** (`gemini-live-2.5-flash-native-audio` via `v1beta1`, `us-central1`) providing native audio-to-audio streaming, multimodal camera snapshot inspection, VAD turn-taking, transcription, and 16 function declarations.
 
 ---
 
-## Slide 8 — Technologies Used
-* **AI & Multimodal Voice:** Google Gemini Live API (`gemini-live-2.5-flash-preview`), `google-genai` Python SDK (`2.31.0`), `LiveConnectConfig` (`AUDIO` modality, `AudioTranscriptionConfig`, `RealtimeInputConfig` with `START_OF_ACTIVITY_INTERRUPTS` + `START_SENSITIVITY_LOW`, 16 tools + camera frame streaming).
-* **Backend & Live CMMS/ERP:** Python 3.14, FastAPI, Uvicorn (WebSockets), `httpx` REST Connector (`X-Idempotency-Key` + optimistic locking), `PendingActionManager` CEV state machine, Hybrid Cross-Lingual RAG, SQLite, Pytest (13 passing tests).
-* **Frontend & PPE Edge Audio:** React 19, TypeScript, Vite, Web Audio API (`AudioWorklet`, `120 Hz` High-Pass + `2.2 kHz` Speech Boost + `DynamicsCompressorNode`, mic-mixed 82/85 dB factory noise injector, `AudioBufferSourceNode` `<50 ms` flush).
-* **Enterprise Deployment Stack (Production Path):** Google Cloud Run (WebSocket proxy), Vertex AI Gemini Live API, AlloyDB / Vertex AI Search, SAP PM / Jira / MaintainX / Odoo REST connectors.
+## Slide 9 — Technologies Used
+* **AI & Multimodal Voice:** Vertex AI Gemini Live API (`gemini-live-2.5-flash-native-audio`, `v1beta1`), `google-genai` Python SDK, `LiveConnectConfig` (`AUDIO` modality, `AudioTranscriptionConfig`, `RealtimeInputConfig` with `START_OF_ACTIVITY_INTERRUPTS` + `START_SENSITIVITY_LOW`, 16 tools + camera frame streaming).
+* **Backend & Live CMMS/ERP:** Python, FastAPI, Uvicorn (WebSockets), `httpx` REST Connector (`X-Idempotency-Key` + optimistic locking), `PendingActionManager` CEV state machine, fuzzy phonetic part-ID matcher, Hybrid Cross-Lingual RAG, SQLite, Pytest (13 passing tests).
+* **Frontend & PPE Edge Audio:** React 19, TypeScript, Vite, Mobile 4-Tab + Desktop UI, Web Audio API (`AudioWorklet`, `120 Hz` High-Pass + `2.2 kHz` Speech Boost + `DynamicsCompressorNode`, live FFT Placement Test, mic-mixed 82/85 dB factory noise injector, `AudioBufferSourceNode` `<50 ms` flush).
+* **Cloud Deployment:** Two live Google Cloud Run services in `asia-south1` (`vpedia-floorops` + `vpedia-cmms`) with Cloud Build CI/CD, Vertex AI Gemini Live API, and enterprise path to AlloyDB / Vertex AI Search / SAP PM / Jira / Odoo REST connectors.
 
 ---
 
-## Slide 9 — How Does the Solution Use Gemini Enterprise & How Is the Agent Designed?
-* **Gemini Enterprise / Vertex AI Readiness:**
-  * Built on the official `google-genai` SDK (`client.aio.live.connect`), supporting one-flag switching (`GOOGLE_GENAI_USE_VERTEXAI=true`) to **Vertex AI on Google Cloud** for enterprise IAM, VPC Service Controls, data governance, and regional residency.
+## Slide 10 — How Does the Solution Use Gemini Enterprise & How Is the Agent Designed?
+* **Gemini Enterprise / Vertex AI Live in Production:**
+  * Built on the official `google-genai` SDK (`client.aio.live.connect`), running live on **Vertex AI on Google Cloud** (`GOOGLE_GENAI_USE_VERTEXAI=true`, `v1beta1`) for enterprise IAM, VPC Service Controls, data governance, and regional residency.
   * Structured `types.Tool` declarations (16 tools) separate read-only grounding/triage from staged CMMS/ERP mutations.
 * **Agentic Design Pattern (`Listen -> Ground -> Confirm -> Execute -> Verify -> Learn`):**
   1. **Acoustic Turn Detection:** `AutomaticActivityDetection` tuned dynamically (`START_SENSITIVITY_LOW` + `550 ms` silence in PPE noisy-floor mode) + `START_OF_ACTIVITY_INTERRUPTS` for natural barge-in.
-  2. **Deterministic Tool-Loop & Live REST Connector:** `ToolRouter` routes reads/writes through `CmmsErpConnector` (`live_rest` HTTP REST with `X-Idempotency-Key` + `409 Conflict` stock lock, or `local` fallback).
+  2. **Deterministic Tool-Loop & Live REST Connector:** `ToolRouter` resolves fuzzy spoken part IDs and routes reads/writes through `CmmsErpConnector` (`live_rest` HTTP REST with `X-Idempotency-Key` + `409 Conflict` stock lock, or `local` fallback).
   3. **Backend-Enforced Confirm -> Execute -> Verify Gate:** Mutating tools stage a `PendingAction` (`ACT-*`, 120s TTL) without touching CMMS/ERP; only explicit `confirm_pending_action` (spoken or UI tap) executes and triggers a post-write `GET` verification receipt.
   4. **Closed-Loop Memory:** `capture_shift_insight` immediately indexes spoken workarounds into `CrossLingualKnowledgeBase` for future turns.
 
 ---
 
-## Slide 10 — Estimated Implementation Cost & Commercial Viability
+## Slide 11 — Estimated Implementation Cost & Commercial Viability
 * **Unit Economics per Resolved Floor Query:**
   * ~45 seconds bidirectional Flash-tier Gemini Live audio + 2 tool calls = **~₹2.10 ($0.025) per resolved query**.
 * **Monthly Operating Cost (10-Line Plant, ~520 queries/month):**
@@ -113,7 +123,7 @@
   * Cloud Run + Managed DB/Vector Hosting: **~₹8,000/month ($95)**
   * **Total COGS:** **~₹9,100/month ($110/month)**
 * **Pilot Implementation Cost (2–4 Weeks):**
-  * **~₹1.5–2.5 Lakh** one-time integration to sync plant SOP PDFs and connect SAP PM / Jira / ERP REST webhooks (prototype already runs out-of-the-box on FastAPI + SQLite).
+  * **~₹1.5–2.5 Lakh** one-time integration to sync plant SOP PDFs and connect SAP PM / Jira / ERP REST webhooks (prototype already runs live on Cloud Run + Vertex AI).
 * **Measurable ROI at Scale:**
   * Saves **~10 minutes/incident** (20 incidents/day × 26 days = **86+ hours/month** saved).
   * At conservative ₹1,000/min effective downtime cost (15% bottleneck attribution) = **₹7.80 Lakh/month net value recovered**.
@@ -121,17 +131,17 @@
 
 ---
 
-## Slide 11 — Hackathon Requirements Coverage & Proof Points
-* **Live Voice + Natural Turn-Taking & Interruption:** Full-duplex `/ws/voice` AudioWorklet + measured `<50 ms` playback flush + 15s Idle-Noise FTR benchmark proving `0` false triggers.
-* **Non-English / Code-Switched Speech + PPE & Factory Noise:** Hinglish, Tanglish, and Marathi queries tested with mic-mixed **82 dB CNC / 85 dB Press** factory noise, `120 Hz` high-pass + `2.2 kHz` speech boost DSP, and `START_SENSITIVITY_LOW` VAD.
-* **Grounded Response & Multimodal Inspection:** Semantic normalization (`garam -> overheat`, `satham -> chatter`, `hotoy -> drift`), 4-source citation cards (`SOP`, `TICKET`, `WIKI`, `CHAT`), and camera snapshot (`Snap`) relay.
-* **Live CMMS/ERP Action + Confirm -> Execute -> Verify:** Standalone REST service (`X-Idempotency-Key`, `409 Conflict` stock lock), staged `PendingAction` (`ACT-*`, 120s TTL), and post-write `GET` verification receipts (`Verified in Live CMMS/ERP`).
-* **Visible Latency & Verified Quality:** Live HUD tracks `ttfb_ms`, `rag_ms`, `flush_ms`, Est. SNR, and interactive ROI calculator. Verified via **13/13 passing `pytest` tests** (`1.48s`) and **clean Vite/TypeScript production build** (`1.72s`).
+## Slide 12 — Hackathon Requirements Coverage & Proof Points
+* **Live Voice + Natural Turn-Taking & Interruption:** Full-duplex `/ws/voice` AudioWorklet + measured `<50 ms` playback flush + 15s Idle-Noise FTR benchmark proving `0` false triggers + Mobile **Test Device** FFT placement wizard.
+* **Non-English / Code-Switched Speech + PPE & Factory Noise:** Hinglish, Tanglish, and Marathi queries verified live on Vertex AI with mic-mixed **82 dB CNC / 85 dB Press** factory noise, `120 Hz` high-pass + `2.2 kHz` speech boost DSP, and `START_SENSITIVITY_LOW` VAD.
+* **Grounded Response & Multimodal Inspection:** Semantic normalization (`garam -> overheat`, `satham -> chatter`, `hotoy -> drift`), fuzzy part-ID resolution (`BLTH t d 5m -> BLT-HTD5M`), 4-source citation cards (`SOP`, `TICKET`, `WIKI`, `CHAT`), and camera snapshot (`Snap`) relay.
+* **Live CMMS/ERP Action + Confirm -> Execute -> Verify:** Standalone Cloud Run REST service (`vpedia-cmms` with `X-Idempotency-Key` + `409 Conflict` stock lock), staged `PendingAction` (`ACT-*`, 120s TTL), and post-write `GET` verification receipts (`Verified in Live CMMS/ERP`).
+* **Mobile-First Split UX & Verified Quality:** Dedicated **Voice**, **Actions**, **My Status**, and **Test Device** mobile tabs + Desktop dashboard toggle. Verified via **13/13 passing `pytest` tests** and **clean Vite/TypeScript production build**.
 * **Bonus Extension:** `capture_shift_insight` (voice-to-live-KB) + `generate_shareable_handover` (copyable/downloadable Shift Handover Markdown Brief).
 
 ---
 
-## Slide 12 — Thank You
+## Slide 13 — Thank You
 **Thank You!**  
 **Team V-Pedia** | Team Leader: **Nidhi Sharma**  
 *VPedia FloorOps — Built with Google Gemini & Google Cloud*  

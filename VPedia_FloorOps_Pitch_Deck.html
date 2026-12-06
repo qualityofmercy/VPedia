@@ -368,7 +368,7 @@
 <body>
 
 <div class="toolbar">
-  <span><strong>VPedia FloorOps</strong> — 12-Slide Pitch Deck (Team V-Pedia • Nidhi Sharma)</span>
+  <span><strong>VPedia FloorOps</strong> — 13-Slide Pitch Deck (Team V-Pedia • Nidhi Sharma)</span>
   <button onclick="window.print()">Export / Save as PDF</button>
 </div>
 
@@ -947,7 +947,207 @@
   <div class="bottom-bar event-banner-bg">Slide 6 &bull; Team V-Pedia</div>
 </section>
 
-<!-- SLIDE 7: ARCHITECTURE DIAGRAM -->
+<!-- SLIDE 7: MOBILE SPLIT VIEWS (4 TECHNICIAN TABS) -->
+<section class="slide">
+  <header class="top-bar event-banner-bg">
+    <div class="brand-left">
+      <span class="yourstory">YOURSTORY</span>
+      <span class="gemini-mark">Build with <svg class="gemini-star" viewBox="0 0 24 24"><path fill="#38bdf8" d="M12 1L14.8 9.2L23 12L14.8 14.8L12 23L9.2 14.8L1 12L9.2 9.2Z"/></svg> Google Gemini</span>
+    </div>
+    <div class="brand-right">
+      <span>WITH SUPPORT FROM <strong>Google Cloud</strong></span>
+      <span>POWERED BY <strong>H2S</strong></span>
+    </div>
+  </header>
+
+  <div class="body">
+    <h2 class="slide-title">
+      Mobile-First Floor UI — 4 Split Views for Hands-Free Technicians
+      <span class="slide-tag">Auto-Mobile (&lt;900px) + Desktop Dashboard Toggle</span>
+    </h2>
+
+    <div class="box dark" style="flex: 1; padding: 12px;">
+      <svg viewBox="0 0 1180 500" width="100%" height="100%">
+        <!-- PHONE 1: VOICE TAB -->
+        <g transform="translate(14, 10)">
+          <rect x="0" y="0" width="272" height="478" rx="24" fill="#070b12" stroke="#38bdf8" stroke-width="2.2"/>
+          <rect x="10" y="12" width="252" height="34" rx="9" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="32" fill="#e6edf7" font-size="11" font-weight="800">VPedia FloorOps</text>
+          <rect x="188" y="19" width="64" height="20" rx="8" fill="#0c2b25" stroke="#10b981"/>
+          <text x="220" y="32" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">LIVE</text>
+
+          <!-- Voice Orb + Hero Mic -->
+          <rect x="10" y="54" width="252" height="122" rx="12" fill="#0f1623" stroke="#23314a"/>
+          <circle cx="48" cy="90" r="22" fill="#0a101b" stroke="#10b981" stroke-width="2.5"/>
+          <text x="48" y="94" text-anchor="middle" fill="#10b981" font-size="10" font-weight="800">MIC</text>
+          <text x="80" y="83" fill="#f8fafc" font-size="11.5" font-weight="700">Listening Hands-Free...</text>
+          <text x="80" y="98" fill="#8ea1be" font-size="9">PPE DSP: ON • SNR 14 dB</text>
+          <rect x="80" y="106" width="168" height="6" rx="3" fill="#1b273c"/>
+          <rect x="80" y="106" width="122" height="6" rx="3" fill="#10b981"/>
+          <rect x="20" y="126" width="232" height="38" rx="10" fill="#0284c7"/>
+          <text x="136" y="149" text-anchor="middle" fill="#03121e" font-size="11.5" font-weight="800">Start Hands-Free Voice</text>
+
+          <!-- Inline Pending Confirm Card -->
+          <rect x="10" y="184" width="252" height="96" rx="11" fill="#291f0c" stroke="#f59e0b" stroke-width="1.5"/>
+          <text x="22" y="203" fill="#fcd34d" font-size="10" font-weight="800" font-family="JetBrains Mono">CONFIRM ACT-901 • 114s</text>
+          <text x="22" y="220" fill="#fef3c7" font-size="9.5" font-weight="600">Create HIGH WO on CNC-L3-02</text>
+          <text x="22" y="234" fill="#fef3c7" font-size="9.5">for Ramesh Verma + 1x PV-14</text>
+          <rect x="20" y="244" width="112" height="26" rx="7" fill="#0c2b25" stroke="#10b981"/>
+          <text x="76" y="261" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">Confirm</text>
+          <rect x="140" y="244" width="112" height="26" rx="7" fill="#2c121b" stroke="#f43f5e"/>
+          <text x="196" y="261" text-anchor="middle" fill="#fda4af" font-size="10" font-weight="700">Cancel</text>
+
+          <!-- Live Transcript -->
+          <rect x="10" y="288" width="252" height="122" rx="11" fill="#0f1623" stroke="#23314a"/>
+          <rect x="34" y="298" width="218" height="38" rx="7" fill="#0d2621" stroke="#10b981"/>
+          <text x="42" y="313" fill="#e6edf7" font-size="9">Marathi / Hinglish Voice Input:</text>
+          <text x="42" y="328" fill="#6ee7b7" font-size="8.8">"BLT-HTD5M belt reserve kar..."</text>
+          <rect x="20" y="344" width="218" height="36" rx="7" fill="#0e2236" stroke="#38bdf8"/>
+          <text x="28" y="359" fill="#e6edf7" font-size="9">Agent replies in user's language</text>
+          <text x="28" y="373" fill="#7dd3fc" font-size="8.8">with SOP + Ticket citations</text>
+          <rect x="20" y="386" width="54" height="18" rx="5" fill="#151f30" stroke="#23314a"/>
+          <text x="47" y="398" text-anchor="middle" fill="#e2e8f0" font-size="8.5">Snap</text>
+          <rect x="80" y="386" width="172" height="18" rx="5" fill="#0a101b" stroke="#23314a"/>
+          <text x="88" y="398" fill="#64748b" font-size="8.5">Type or snap fault photo...</text>
+
+          <!-- Bottom Nav -->
+          <rect x="8" y="424" width="256" height="44" rx="12" fill="#0b1220" stroke="#23314a"/>
+          <rect x="14" y="430" width="58" height="32" rx="8" fill="#0e2a42" stroke="#38bdf8"/>
+          <text x="43" y="450" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">Voice</text>
+          <text x="104" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Actions</text>
+          <text x="166" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Status</text>
+          <text x="228" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Test</text>
+        </g>
+
+        <!-- PHONE 2: ACTIONS TAB -->
+        <g transform="translate(306, 10)">
+          <rect x="0" y="0" width="272" height="478" rx="24" fill="#070b12" stroke="#10b981" stroke-width="2.2"/>
+          <rect x="10" y="12" width="252" height="34" rx="9" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="33" fill="#6ee7b7" font-size="11" font-weight="800">2. Actions &amp; Verified Log</text>
+
+          <!-- Verified Stream Cards -->
+          <rect x="10" y="54" width="252" height="92" rx="11" fill="#0c1f1c" stroke="#10b981"/>
+          <text x="22" y="73" fill="#f8fafc" font-size="10.5" font-weight="700">✓ Created WO-2026-1041</text>
+          <text x="22" y="89" fill="#8ea1be" font-size="9" font-family="JetBrains Mono">LIVE REST • EXT-WO-2026-1041</text>
+          <rect x="20" y="98" width="228" height="22" rx="11" fill="#0c2b25" stroke="#10b981"/>
+          <text x="134" y="112" text-anchor="middle" fill="#6ee7b7" font-size="8.8" font-weight="700">Verified in Live CMMS (HTTP 200 • 14ms)</text>
+          <text x="22" y="136" fill="#cbd5e1" font-size="8.5">Assigned: Ramesh Verma • LOTO Verified</text>
+
+          <rect x="10" y="156" width="252" height="84" rx="11" fill="#0c1f1c" stroke="#10b981"/>
+          <text x="22" y="175" fill="#f8fafc" font-size="10.5" font-weight="700">✓ Reserved 1x PV-14 Valve</text>
+          <text x="22" y="191" fill="#8ea1be" font-size="9" font-family="JetBrains Mono">Store-B Rack R4-C2 • Stock: 3 &rarr; 2</text>
+          <rect x="20" y="200" width="228" height="22" rx="11" fill="#0c2b25" stroke="#10b981"/>
+          <text x="134" y="214" text-anchor="middle" fill="#6ee7b7" font-size="8.8" font-weight="700">GET Parity Verified (REORDER ALERT)</text>
+
+          <rect x="10" y="250" width="252" height="74" rx="11" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="269" fill="#7dd3fc" font-size="10.5" font-weight="700">Grounded Citations (4 Sources)</text>
+          <text x="22" y="286" fill="#cbd5e1" font-size="9">SOP-CNC-402 • TKT-884 • WIKI-L3 • CHAT</text>
+          <text x="22" y="304" fill="#6ee7b7" font-size="8.8">Fuzzy Part Match: BLTH t d 5m &rarr; BLT-HTD5M</text>
+
+          <rect x="10" y="334" width="252" height="76" rx="11" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="354" fill="#f8fafc" font-size="10.5" font-weight="700">Shift Handover Brief (Bonus)</text>
+          <rect x="20" y="366" width="142" height="30" rx="8" fill="#0c2b25" stroke="#10b981"/>
+          <text x="91" y="385" text-anchor="middle" fill="#6ee7b7" font-size="9.5" font-weight="700">Generate .md Brief</text>
+          <rect x="170" y="366" width="82" height="30" rx="8" fill="#151f30" stroke="#23314a"/>
+          <text x="211" y="385" text-anchor="middle" fill="#e2e8f0" font-size="9.5">Reset DB</text>
+
+          <rect x="8" y="424" width="256" height="44" rx="12" fill="#0b1220" stroke="#23314a"/>
+          <text x="43" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Voice</text>
+          <rect x="75" y="430" width="58" height="32" rx="8" fill="#0e2a42" stroke="#38bdf8"/>
+          <text x="104" y="450" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">Actions</text>
+          <text x="166" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Status</text>
+          <text x="228" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Test</text>
+        </g>
+
+        <!-- PHONE 3: MY STATUS TAB -->
+        <g transform="translate(598, 10)">
+          <rect x="0" y="0" width="272" height="478" rx="24" fill="#070b12" stroke="#f59e0b" stroke-width="2.2"/>
+          <rect x="10" y="12" width="252" height="34" rx="9" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="33" fill="#fcd34d" font-size="11" font-weight="800">3. My Floor Responsibility</text>
+
+          <rect x="10" y="54" width="252" height="48" rx="10" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="72" fill="#8ea1be" font-size="9">Signed-In Technician:</text>
+          <text x="22" y="90" fill="#f8fafc" font-size="11" font-weight="700">Ramesh Verma — Line 3 (Shift B)</text>
+
+          <rect x="10" y="110" width="252" height="94" rx="11" fill="#0f1623" stroke="#f43f5e"/>
+          <text x="22" y="129" fill="#7dd3fc" font-size="10.5" font-weight="800" font-family="JetBrains Mono">CNC-L3-02 • Makino V56i</text>
+          <rect x="192" y="116" width="60" height="18" rx="9" fill="#2c121b" stroke="#f43f5e"/>
+          <text x="222" y="128" text-anchor="middle" fill="#fda4af" font-size="8.5" font-weight="700">ALARM</text>
+          <text x="22" y="148" fill="#fda4af" font-size="9.5" font-weight="600">ALM-402: Spindle Overheat (&gt;74°C)</text>
+          <text x="22" y="165" fill="#cbd5e1" font-size="9">Downtime Burn: ₹2,800/min</text>
+          <text x="22" y="182" fill="#8ea1be" font-size="8.5">Line 3 — Precision Machining</text>
+
+          <rect x="10" y="214" width="252" height="94" rx="11" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="233" fill="#fcd34d" font-size="10.5" font-weight="700">Assigned Work Orders (1)</text>
+          <text x="22" y="252" fill="#7dd3fc" font-size="9.5" font-family="JetBrains Mono">WO-2026-1041 [HIGH • OPEN]</text>
+          <text x="22" y="269" fill="#e2e8f0" font-size="9.5">Replace sticking PV-14 valve</text>
+          <text x="22" y="286" fill="#6ee7b7" font-size="8.8">LOTO Verified • Ramesh Verma</text>
+
+          <rect x="10" y="318" width="252" height="92" rx="11" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="337" fill="#c4b5fd" font-size="10.5" font-weight="700">Line 3 Compatible Spares</text>
+          <text x="22" y="356" fill="#fda4af" font-size="9.5" font-family="JetBrains Mono">PV-14 • Qty 2 (LOW) • Store-B R4-C2</text>
+          <text x="22" y="374" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono">TS-402 • Qty 6 • Store-A D2-08</text>
+          <text x="22" y="392" fill="#cbd5e1" font-size="9.5" font-family="JetBrains Mono">FLT-CH09 • Qty 11 • Store-B R1-A4</text>
+
+          <rect x="8" y="424" width="256" height="44" rx="12" fill="#0b1220" stroke="#23314a"/>
+          <text x="43" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Voice</text>
+          <text x="104" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Actions</text>
+          <rect x="137" y="430" width="58" height="32" rx="8" fill="#0e2a42" stroke="#38bdf8"/>
+          <text x="166" y="450" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">Status</text>
+          <text x="228" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Test</text>
+        </g>
+
+        <!-- PHONE 4: TEST DEVICE TAB -->
+        <g transform="translate(890, 10)">
+          <rect x="0" y="0" width="272" height="478" rx="24" fill="#070b12" stroke="#a78bfa" stroke-width="2.2"/>
+          <rect x="10" y="12" width="252" height="34" rx="9" fill="#0f1623" stroke="#23314a"/>
+          <text x="22" y="33" fill="#c4b5fd" font-size="11" font-weight="800">4. Device Placement Test</text>
+
+          <!-- Live Band Meter -->
+          <rect x="10" y="54" width="252" height="78" rx="11" fill="#09111f" stroke="#23314a"/>
+          <text x="22" y="73" fill="#8ea1be" font-size="9">Live Mic &amp; FFT Band Meter</text>
+          <text x="248" y="73" text-anchor="end" fill="#38bdf8" font-size="10.5" font-weight="800" font-family="JetBrains Mono">-24 dBFS</text>
+          <rect x="22" y="82" width="228" height="10" rx="5" fill="#1b273c"/>
+          <rect x="22" y="82" width="168" height="10" rx="5" fill="#10b981"/>
+          <text x="22" y="109" fill="#cbd5e1" font-size="8.5" font-family="JetBrains Mono">Rumble &lt;140Hz: 11% | Speech: 68%</text>
+
+          <!-- 2-Step Buttons -->
+          <rect x="10" y="142" width="252" height="42" rx="10" fill="#0c2b25" stroke="#10b981"/>
+          <text x="136" y="160" text-anchor="middle" fill="#6ee7b7" font-size="10" font-weight="700">1. Measure Machine Noise (5s)</text>
+          <text x="136" y="175" text-anchor="middle" fill="#a7f3d0" font-size="8.5">Measured Floor: -38 dBFS</text>
+
+          <rect x="10" y="192" width="252" height="42" rx="10" fill="#2c2210" stroke="#f59e0b"/>
+          <text x="136" y="210" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="700">2. Speak From Work Spot (5s)</text>
+          <text x="136" y="225" text-anchor="middle" fill="#fde68a" font-size="8.5">Peak Voice: -24 dBFS (1.5m away)</text>
+
+          <!-- Verdict Card -->
+          <rect x="10" y="244" width="252" height="108" rx="11" fill="#0c261f" stroke="#10b981" stroke-width="1.6"/>
+          <text x="22" y="265" fill="#6ee7b7" font-size="11" font-weight="800">✓ EXCELLENT (SNR +14 dB)</text>
+          <text x="22" y="284" fill="#e2e8f0" font-size="9.2">Great placement! Voice clearly</text>
+          <text x="22" y="298" fill="#e2e8f0" font-size="9.2">cuts through machine noise from</text>
+          <text x="22" y="312" fill="#e2e8f0" font-size="9.2">your standing work position.</text>
+          <text x="22" y="336" fill="#7dd3fc" font-size="8.5" font-family="JetBrains Mono">PPE Filter: 120Hz HPF + 2.2kHz Boost</text>
+
+          <!-- 15s FTR Button -->
+          <rect x="10" y="362" width="252" height="48" rx="10" fill="#0f1623" stroke="#f59e0b"/>
+          <text x="136" y="382" text-anchor="middle" fill="#fcd34d" font-size="9.8" font-weight="700">Run 15s Live Gemini FTR Check</text>
+          <text x="136" y="398" text-anchor="middle" fill="#8ea1be" font-size="8.5">Proves 0 false triggers under idle noise</text>
+
+          <rect x="8" y="424" width="256" height="44" rx="12" fill="#0b1220" stroke="#23314a"/>
+          <text x="43" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Voice</text>
+          <text x="104" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Actions</text>
+          <text x="166" y="450" text-anchor="middle" fill="#8ea1be" font-size="9">Status</text>
+          <rect x="199" y="430" width="58" height="32" rx="8" fill="#0e2a42" stroke="#38bdf8"/>
+          <text x="228" y="450" text-anchor="middle" fill="#e0f2fe" font-size="9" font-weight="700">Test</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <div class="bottom-bar event-banner-bg">Slide 7 &bull; Team V-Pedia</div>
+</section>
+
+<!-- SLIDE 8: ARCHITECTURE DIAGRAM -->
 <section class="slide">
   <header class="top-bar event-banner-bg">
     <div class="brand-left">
@@ -992,54 +1192,54 @@
         <text x="176" y="232" text-anchor="middle" fill="#fcd34d" font-size="10.5">.flush() clears active nodes in &lt;50 ms</text>
 
         <rect x="34" y="276" width="284" height="154" rx="10" fill="#13233a" stroke="#23314a"/>
-        <text x="176" y="298" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Operator Cockpit UI</text>
-        <text x="176" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Live Bilingual Transcripts &amp; Voice Orb</text>
-        <text x="176" y="340" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Semantic Normalization + Citations</text>
-        <text x="176" y="360" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• CMMS Orders / Spares / Tribal KB</text>
-        <text x="176" y="380" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Latency HUD &amp; ROI Unit Economics</text>
+        <text x="176" y="298" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Mobile 4-Tab + Desktop UI</text>
+        <text x="176" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Voice + Inline Confirm/Cancel Cards</text>
+        <text x="176" y="340" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Actions Log &amp; Verified Receipts</text>
+        <text x="176" y="360" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• My Status (Role-Filtered Machines)</text>
+        <text x="176" y="380" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Test Device FFT Placement Check</text>
         <text x="176" y="405" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="JetBrains Mono">/ws/voice + REST /api/*</text>
 
         <!-- Tier 2: FastAPI Backend -->
         <rect x="405" y="20" width="420" height="430" rx="14" fill="#0f1d35" stroke="#38bdf8" stroke-width="2"/>
-        <text x="615" y="48" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="800">BACKEND ORCHESTRATOR (FASTAPI)</text>
+        <text x="615" y="48" text-anchor="middle" fill="#7dd3fc" font-size="14" font-weight="800">CLOUD RUN PROXY (asia-south1)</text>
 
         <rect x="425" y="68" width="380" height="92" rx="10" fill="#152847" stroke="#38bdf8"/>
         <text x="615" y="90" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">GeminiLiveBridge (/ws/voice Proxy)</text>
-        <text x="615" y="110" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Async upstream/downstream relay via google-genai SDK</text>
-        <text x="615" y="128" text-anchor="middle" fill="#7dd3fc" font-size="10.5">TTFB ms + RAG ms + Tool ms + interrupted events</text>
+        <text x="615" y="110" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Vertex AI v1beta1 multi-turn relay + Snapshot Frames</text>
+        <text x="615" y="128" text-anchor="middle" fill="#7dd3fc" font-size="10.5">AcousticBenchmarkTracker (FTR, RTT) + Latency HUD</text>
 
         <rect x="425" y="176" width="380" height="84" rx="10" fill="#152847" stroke="#f59e0b"/>
-        <text x="615" y="198" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="700">ToolRouter &amp; Safety Read-Back Gate</text>
-        <text x="615" y="218" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Auto-run Read Tools | Confirmation-Gated Mutations</text>
-        <text x="615" y="236" text-anchor="middle" fill="#6ee7b7" font-size="10.5">Broadcasts citations, action_executed &amp; state_snapshot</text>
+        <text x="615" y="198" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="700">ToolRouter + PendingActionManager (CEV)</text>
+        <text x="615" y="218" text-anchor="middle" fill="#cbd5e1" font-size="10.5">Confirm (ACT-*, 120s TTL) &rarr; Execute &rarr; GET Verify</text>
+        <text x="615" y="236" text-anchor="middle" fill="#6ee7b7" font-size="10.5">16 Gemini Tools + Fuzzy Phonetic Part-ID Matcher</text>
 
         <rect x="425" y="276" width="182" height="154" rx="10" fill="#152847" stroke="#a78bfa"/>
         <text x="516" y="298" text-anchor="middle" fill="#c4b5fd" font-size="11.5" font-weight="700">Cross-Lingual RAG</text>
         <text x="516" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10">BM25 + Code Boost</text>
-        <text x="516" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">Vernacular Synonym</text>
-        <text x="516" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">Normalization Engine</text>
+        <text x="516" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">Hinglish / Tanglish /</text>
+        <text x="516" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">Marathi Normalizer</text>
         <text x="516" y="382" text-anchor="middle" fill="#7dd3fc" font-size="9.5">SOP • Ticket • Wiki</text>
         <text x="516" y="398" text-anchor="middle" fill="#7dd3fc" font-size="9.5">Chat • Live Shift KB</text>
 
         <rect x="623" y="276" width="182" height="154" rx="10" fill="#152847" stroke="#10b981"/>
-        <text x="714" y="298" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">EnterpriseDB (SQLite)</text>
-        <text x="714" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10">• CMMS Work Orders</text>
-        <text x="714" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">• ERP Spare Parts</text>
-        <text x="714" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">• Machines &amp; Faults</text>
-        <text x="714" y="374" text-anchor="middle" fill="#cbd5e1" font-size="10">• Shift Insights KB</text>
-        <text x="714" y="392" text-anchor="middle" fill="#cbd5e1" font-size="10">• Shift Handover Briefs</text>
+        <text x="714" y="298" text-anchor="middle" fill="#6ee7b7" font-size="11.5" font-weight="700">Live CMMS REST</text>
+        <text x="714" y="320" text-anchor="middle" fill="#cbd5e1" font-size="10">• vpedia-cmms Service</text>
+        <text x="714" y="338" text-anchor="middle" fill="#cbd5e1" font-size="10">• X-Idempotency-Key</text>
+        <text x="714" y="356" text-anchor="middle" fill="#cbd5e1" font-size="10">• 409 Optimistic Lock</text>
+        <text x="714" y="374" text-anchor="middle" fill="#cbd5e1" font-size="10">• Post-Write GET Audit</text>
+        <text x="714" y="392" text-anchor="middle" fill="#cbd5e1" font-size="10">• SQLite Local Fallback</text>
 
         <!-- Tier 3: Google Cloud / Gemini -->
         <rect x="894" y="20" width="250" height="430" rx="14" fill="#1c1528" stroke="#f43f5e" stroke-width="2"/>
-        <text x="1019" y="48" text-anchor="middle" fill="#fda4af" font-size="14" font-weight="800">GOOGLE GEMINI LIVE</text>
+        <text x="1019" y="48" text-anchor="middle" fill="#fda4af" font-size="14" font-weight="800">VERTEX AI GEMINI LIVE</text>
 
         <rect x="912" y="72" width="214" height="140" rx="10" fill="#281d38" stroke="#f43f5e"/>
-        <text x="1019" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Gemini Live API (v1beta)</text>
-        <text x="1019" y="116" text-anchor="middle" fill="#7dd3fc" font-size="10" font-family="JetBrains Mono">gemini-live-2.5-flash-preview</text>
+        <text x="1019" y="96" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="700">Vertex AI Live (v1beta1)</text>
+        <text x="1019" y="116" text-anchor="middle" fill="#7dd3fc" font-size="9.5" font-family="JetBrains Mono">gemini-live-2.5-flash-native-audio</text>
         <text x="1019" y="140" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Native Audio-to-Audio</text>
         <text x="1019" y="158" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Adaptive VAD &amp; Barge-In</text>
-        <text x="1019" y="176" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Input/Output Transcripts</text>
-        <text x="1019" y="194" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• 8 Function Declarations</text>
+        <text x="1019" y="176" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• Camera Frame Inspection</text>
+        <text x="1019" y="194" text-anchor="middle" fill="#cbd5e1" font-size="10.5">• 16 Function Declarations</text>
 
         <rect x="912" y="236" width="214" height="194" rx="10" fill="#141e33" stroke="#38bdf8"/>
         <text x="1019" y="262" text-anchor="middle" fill="#7dd3fc" font-size="12" font-weight="700">Enterprise Scale Path</text>
@@ -1058,10 +1258,10 @@
     </div>
   </div>
 
-  <div class="bottom-bar event-banner-bg">Slide 7 &bull; Team V-Pedia</div>
+  <div class="bottom-bar event-banner-bg">Slide 8 &bull; Team V-Pedia</div>
 </section>
 
-<!-- SLIDE 8: TECHNOLOGIES USED -->
+<!-- SLIDE 9: TECHNOLOGIES USED -->
 <section class="slide">
   <header class="top-bar event-banner-bg">
     <div class="brand-left">
@@ -1082,32 +1282,32 @@
 
     <div class="grid-2">
       <div class="box">
-        <h3><span class="badge b-sky">AI &amp; VOICE</span> Google Gemini Live Stack</h3>
+        <h3><span class="badge b-sky">AI &amp; VOICE</span> Vertex AI Gemini Live Stack</h3>
         <ul class="clean">
-          <li><strong>Gemini Live API:</strong> <code>gemini-live-2.5-flash-preview</code> (v1beta bidirectional WebSocket streaming).</li>
-          <li><strong>Google GenAI Python SDK (<code>google-genai</code> 2.31.0):</strong> <code>client.aio.live.connect(...)</code> with <code>AUDIO</code> response modality.</li>
-          <li><strong>Dual Transcriptions:</strong> <code>input_audio_transcription</code> &amp; <code>output_audio_transcription</code> via <code>AudioTranscriptionConfig</code>.</li>
+          <li><strong>Vertex AI Gemini Live API:</strong> <code>gemini-live-2.5-flash-native-audio</code> (<code>v1beta1</code> bidirectional WebSocket streaming, multi-turn relay).</li>
+          <li><strong>Google GenAI Python SDK (<code>google-genai</code>):</strong> <code>client.aio.live.connect(...)</code> with <code>AUDIO</code> response modality + 16 tool declarations.</li>
+          <li><strong>Dual Transcriptions &amp; Vision:</strong> <code>input_audio_transcription</code>, <code>output_audio_transcription</code> &amp; live camera snapshot frames.</li>
           <li><strong>Adaptive VAD &amp; Barge-In:</strong> <code>RealtimeInputConfig</code> with <code>START_OF_ACTIVITY_INTERRUPTS</code> &amp; dynamic <code>StartSensitivity</code>.</li>
         </ul>
       </div>
 
       <div class="box">
-        <h3><span class="badge b-em">BACKEND</span> Orchestration, RAG &amp; Storage</h3>
+        <h3><span class="badge b-em">BACKEND</span> Orchestration, RAG &amp; Live CMMS</h3>
         <ul class="clean">
-          <li><strong>Python 3.14 + FastAPI + Uvicorn:</strong> Asynchronous <code>/ws/voice</code> WebSocket gateway + REST endpoints (<code>/api/state</code>, <code>/api/reset</code>, <code>/api/rag/search</code>).</li>
-          <li><strong>Cross-Lingual Hybrid RAG:</strong> BM25 lexical scoring + machine/alarm ID entity boosts + Hinglish/Tanglish/Hindi/Marathi technical synonym normalizer.</li>
-          <li><strong>Enterprise Store (SQLite):</strong> Thread-safe persistence for Machines, Technicians, Work Orders, Spare Parts, Reservations, Fault Logs, Shift Insights &amp; Briefs.</li>
-          <li><strong>Validation:</strong> Pydantic v2 schemas + Pytest automated test suite.</li>
+          <li><strong>Cloud Run + FastAPI + Uvicorn:</strong> Asynchronous <code>/ws/voice</code> WebSocket gateway + <code>PendingActionManager</code> CEV state machine (120s TTL).</li>
+          <li><strong>Cross-Lingual RAG &amp; Fuzzy Part Match:</strong> BM25 + Hinglish/Tanglish/Marathi normalizer + phonetic part-ID matcher (<code>BLTH t d 5m &rarr; BLT-HTD5M</code>).</li>
+          <li><strong>External CMMS/ERP REST (<code>vpedia-cmms</code>):</strong> Standalone Cloud Run REST API with <code>X-Idempotency-Key</code>, <code>409</code> stock lock &amp; SQLite fallback.</li>
+          <li><strong>Validation:</strong> Pydantic v2 schemas + 13/13 passing <code>pytest</code> automated test suite.</li>
         </ul>
       </div>
 
       <div class="box">
-        <h3><span class="badge b-vi">FRONTEND</span> Edge Audio &amp; Operator Cockpit</h3>
+        <h3><span class="badge b-vi">FRONTEND</span> Mobile 4-Tab &amp; Edge Audio UI</h3>
         <ul class="clean">
-          <li><strong>React 19 + TypeScript + Vite 6:</strong> Responsive 3-column shop-floor tablet &amp; desktop cockpit.</li>
-          <li><strong>Web Audio API (<code>AudioWorklet</code>):</strong> 16 kHz PCM16 mono mic capture with WebRTC Echo Cancellation, Noise Suppression, and Auto Gain Control.</li>
-          <li><strong>Shop-Floor DSP &amp; Playback:</strong> 120 Hz High-Pass <code>BiquadFilterNode</code> + 24 kHz <code>AudioBufferSourceNode</code> queue with <code>&lt;50 ms</code> barge-in flush.</li>
-          <li><strong>Acoustic Test Mode:</strong> Built-in 80 dB industrial machine hum + broadband hiss simulator.</li>
+          <li><strong>React 19 + TypeScript + Vite 6:</strong> Mobile-first 4-Tab UI (<code>Voice</code>, <code>Actions</code>, <code>My Status</code>, <code>Test Device</code>) + Desktop dashboard toggle.</li>
+          <li><strong>Web Audio API (<code>AudioWorklet</code>):</strong> 16 kHz PCM16 mono mic capture with AEC, Noise Suppression &amp; Auto Gain Control.</li>
+          <li><strong>Shop-Floor DSP &amp; Playback:</strong> 120 Hz HPF + 2.2 kHz speech boost + 24 kHz <code>PcmPlayerQueue</code> with <code>&lt;50 ms</code> barge-in flush.</li>
+          <li><strong>Acoustic &amp; Placement Test:</strong> Live Web Audio FFT Device Placement Wizard + 82/85 dB plant noise simulator &amp; 15s FTR test.</li>
         </ul>
       </div>
 
@@ -1122,10 +1322,10 @@
     </div>
   </div>
 
-  <div class="bottom-bar event-banner-bg">Slide 8 &bull; Team V-Pedia</div>
+  <div class="bottom-bar event-banner-bg">Slide 9 &bull; Team V-Pedia</div>
 </section>
 
-<!-- SLIDE 9: GEMINI ENTERPRISE & AGENT DESIGN -->
+<!-- SLIDE 10: GEMINI ENTERPRISE & AGENT DESIGN -->
 <section class="slide">
   <header class="top-bar event-banner-bg">
     <div class="brand-left">
@@ -1202,10 +1402,10 @@
     </table>
   </div>
 
-  <div class="bottom-bar event-banner-bg">Slide 9 &bull; Team V-Pedia</div>
+  <div class="bottom-bar event-banner-bg">Slide 10 &bull; Team V-Pedia</div>
 </section>
 
-<!-- SLIDE 10: ESTIMATED IMPLEMENTATION COST & ROI -->
+<!-- SLIDE 11: ESTIMATED IMPLEMENTATION COST & ROI -->
 <section class="slide">
   <header class="top-bar event-banner-bg">
     <div class="brand-left">
@@ -1275,10 +1475,10 @@
     </div>
   </div>
 
-  <div class="bottom-bar event-banner-bg">Slide 10 &bull; Team V-Pedia</div>
+  <div class="bottom-bar event-banner-bg">Slide 11 &bull; Team V-Pedia</div>
 </section>
 
-<!-- SLIDE 11: HACKATHON REQUIREMENTS COVERAGE -->
+<!-- SLIDE 12: HACKATHON REQUIREMENTS COVERAGE -->
 <section class="slide">
   <header class="top-bar event-banner-bg">
     <div class="brand-left">
@@ -1348,10 +1548,10 @@
     </div>
   </div>
 
-  <div class="bottom-bar event-banner-bg">Slide 11 &bull; Team V-Pedia</div>
+  <div class="bottom-bar event-banner-bg">Slide 12 &bull; Team V-Pedia</div>
 </section>
 
-<!-- SLIDE 12: THANK YOU -->
+<!-- SLIDE 13: THANK YOU -->
 <section class="slide event-banner-bg" style="justify-content: center; align-items: center; text-align: center; padding: 48px;">
   <div style="display: flex; flex-direction: column; align-items: center; gap: 14px;">
     <div style="font-size: 22px; font-weight: 800; letter-spacing: 0.04em;">YOURSTORY</div>
