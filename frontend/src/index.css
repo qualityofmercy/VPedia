@@ -447,3 +447,104 @@ input[type="text"]:focus, select:focus {
   font-size: 0.74rem;
   color: var(--muted);
 }
+
+/* Mobile-First Floor Mode */
+.mobile-shell {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 10px 12px 92px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mobile-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: rgba(15, 22, 35, 0.94);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  position: sticky;
+  top: 6px;
+  z-index: 30;
+  backdrop-filter: blur(8px);
+}
+
+.mobile-big-btn {
+  min-height: 54px;
+  padding: 10px 14px;
+  font-size: 0.86rem;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.hero-mic-btn {
+  width: 100%;
+  min-height: 60px;
+  font-size: 1rem;
+  font-weight: 700;
+  border-radius: 14px;
+  justify-content: center;
+}
+
+.mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  background: rgba(9, 14, 24, 0.96);
+  border-top: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 6px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+  gap: 6px;
+}
+
+.mobile-tab-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+  position: relative;
+}
+
+.mobile-tab-btn.active {
+  background: rgba(56, 189, 248, 0.14);
+  border-color: rgba(56, 189, 248, 0.4);
+  color: #e0f2fe;
+}
+
+.nav-badge {
+  position: absolute;
+  top: 4px;
+  right: 16%;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  background: var(--amber);
+  color: #09101c;
+}
+
+.nav-badge.err {
+  background: var(--rose);
+  color: #ffffff;
+}

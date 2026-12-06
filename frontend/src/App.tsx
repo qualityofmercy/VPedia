@@ -1,16 +1,24 @@
 import { useEffect, useRef, useState } from "react";
 import {
+  Activity,
   AudioLines,
   Camera,
+  ClipboardCheck,
+  Clock,
+  LayoutDashboard,
   Mic,
   MicOff,
   Radio,
   RotateCcw,
   Send,
   ShieldAlert,
+  ShieldCheck,
+  Smartphone,
   Volume2,
   VolumeX,
+  Waves,
   Wrench,
+  XCircle,
 } from "lucide-react";
 import {
   type FactoryNoiseProfile,
@@ -19,7 +27,9 @@ import {
   PlantNoiseSimulator,
 } from "./audio/audioPipeline";
 import { CitationPanel } from "./components/CitationPanel";
+import { DevicePlacementTest } from "./components/DevicePlacementTest";
 import { EnterpriseBoard } from "./components/EnterpriseBoard";
+import { MyStatusPanel } from "./components/MyStatusPanel";
 import { TelemetryRoiPanel } from "./components/TelemetryRoiPanel";
 import type {
   AcousticMetrics,
@@ -72,6 +82,11 @@ function nowTime(): string {
 }
 
 export default function App() {
+  const [viewMode, setViewMode] = useState<"mobile" | "dashboard">(() =>
+    typeof window !== "undefined" && window.innerWidth < 900 ? "mobile" : "dashboard"
+  );
+  const [mobileTab, setMobileTab] = useState<"voice" | "actions" | "status" | "test_device">("voice");
+  const [selectedTech, setSelectedTech] = useState<string>("Ramesh Verma");
   const [health, setHealth] = useState<{
     gemini_configured: boolean;
     model: string;
@@ -510,6 +525,327 @@ export default function App() {
     }
   };
 
+  const activeAlarmCount =
+    (plantState?.machines.filter((m) => m.status === "ALARM" || m.status === "ESCALATED").length ?? 0) +
+    (plantState?.supervisor_escalations.length ?? 0);
+
+  if (viewMode === "mobile") {
+    return (
+      <div className="mobile-shell">
+        <header className="mobile-topbar">
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <div className="brand-logo" style={{ width: 32, height: 32, fontSize: "0.82rem" }}>
+              VP
+            </div>
+            <div>
+              <div style={{ fontWeight: 800, fontSize: "0.92rem", lineHeight: 1.1 }}>VPedia FloorOps</div>
+              <div className="small-muted" style={{ fontSize: "0.68rem" }}>
+                {health?.gemini_configured ? "Gemini Live" : "API Key Needed"} &bull;{" "}
+                {health?.cmms_mode === "live_rest" ? "Live CMMS" : "Local"}
+              </div>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span className={`pill ${connected ? "ok" : ""}`} style={{ padding: "4px 8px", fontSize: "0.7rem" }}>
+              {connected ? (micActive ? "LIVE" : "ON") : "OFF"}
+            </span>
+            <button
+              className="btn"
+              style={{ padding: "6px 9px", fontSize: "0.72rem" }}
+              onClick={() => setViewMode("dashboard")}
+              title="Switch to Large-Screen Dashboard View"
+            >
+              <LayoutDashboard size={14} /> Dashboard
+            </button>
+          </div>
+        </header>
+
+        {errorMsg && (
+          <div
+            className="row-card"
+            style={{
+              borderColor: "rgba(244,63,94,0.55)",
+              background: "rgba(244,63,94,0.12)",
+              display: "flex",
+              alignItems: "center",
+              gap: 8,
+            }}
+          >
+            <ShieldAlert size={16} color="#fda4af" />
+            <span>{errorMsg}</span>
+          </div>
+        )}
+
+        {mobileTab === "voice" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            {/* Hero Glove-Friendly Voice Controls */}
+            <section className="card">
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <div
+                  className={`orb ${
+                    interruptedFlash
+                      ? "interrupted"
+                      : agentSpeaking
+                      ? "speaking"
+                      : micActive
+                      ? "listening"
+                      : ""
+                  }`}
+                >
+                  {micActive ? <Mic size={28} color="#10b981" /> : <MicOff size={24} color="#64748b" />}
+                </div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>
+                    {interruptedFlash
+                      ? "Barge-In — Pivoting!"
+                      : agentSpeaking
+                      ? "Agent Speaking (Interrupt Anytime)"
+                      : micActive
+                      ? "Listening Hands-Free..."
+                      : "Tap Below to Start Voice"}
+                  </div>
+                  <div className="small-muted" style={{ marginTop: 2 }}>
+                    {activeTool ? `Running: ${activeTool}` : `PPE DSP: ${noisyMicFilter ? "ON" : "OFF"} • SNR ${estSnrDb} dB`}
+                  </div>
+                  <div className="meter-bar" style={{ marginTop: 8 }}>
+                    <div className="meter-fill" style={{ width: `${micRms}%` }} />
+                  </div>
+                </div>
+              </div>
+
+              {!connected ? (
+                <button className="btn btn-primary hero-mic-btn" onClick={connectAndStartMic}>
+                  <Mic size={20} /> Start Hands-Free Voice
+                </button>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                  <button className="btn btn-danger mobile-big-btn" onClick={disconnectSession}>
+                    <MicOff size={18} /> Stop Voice
+                  </button>
+                  <button
+                    className="btn btn-amber mobile-big-btn"
+                    onClick={() => {
+                      const flushMs = playerRef.current?.flush() ?? 0;
+                      setLastFlushMs(flushMs);
+                      setBargeInCount((c) => c + 1);
+                    }}
+                  >
+                    Interrupt / Flush
+                  </button>
+                </div>
+              )}
+
+              {/* Inline Pending Confirmations (immediate glove-friendly tap!) */}
+              {pendingActions.length > 0 && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {pendingActions.map((pa) => (
+                    <div
+                      key={pa.pending_id}
+                      className="row-card"
+                      style={{
+                        borderColor: "rgba(245,158,11,0.7)",
+                        background: "rgba(245,158,11,0.14)",
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 8,
+                      }}
+                    >
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                        <span className="mono" style={{ fontWeight: 700, color: "#fcd34d" }}>
+                          CONFIRM {pa.pending_id}
+                        </span>
+                        <span className="pill warn mono">
+                          <Clock size={11} /> {pa.remaining_sec}s
+                        </span>
+                      </div>
+                      <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "#fef3c7" }}>
+                        {pa.read_back_summary}
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                        <button
+                          className="btn btn-emerald mobile-big-btn"
+                          onClick={() => handleConfirmPending(pa.pending_id)}
+                        >
+                          <ShieldCheck size={16} /> Confirm
+                        </button>
+                        <button
+                          className="btn btn-danger mobile-big-btn"
+                          onClick={() => handleCancelPending(pa.pending_id)}
+                        >
+                          <XCircle size={16} /> Cancel
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+
+            {/* Live Transcript & Quick Input */}
+            <section className="card">
+              <div className="card-header">
+                <h2 className="card-title">Live Conversation &amp; Agent Activity</h2>
+                {citations.length > 0 && <span className="pill info mono">{citations.length} cited</span>}
+              </div>
+
+              <div className="transcript-box" style={{ maxHeight: 260 }}>
+                {transcripts.length === 0 ? (
+                  <div className="small-muted">
+                    Speak in Hinglish, Hindi, Marathi, Tanglish, or English—or tap a quick prompt below.
+                  </div>
+                ) : (
+                  transcripts.map((t) => (
+                    <div key={t.id} className={`bubble ${t.role}`}>
+                      <div className="bubble-role">
+                        {t.role === "user" ? "You" : t.role === "assistant" ? "VPedia FloorOps" : "Activity"} &bull;{" "}
+                        {t.timestamp}
+                      </div>
+                      <div>{t.text}</div>
+                    </div>
+                  ))
+                )}
+                <div ref={transcriptEndRef} />
+              </div>
+
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  sendLiveText(textInput);
+                }}
+                style={{ display: "flex", gap: 6 }}
+              >
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  style={{ display: "none" }}
+                  onChange={(e) => {
+                    handleSnapshotUpload(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                />
+                <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
+                  <Camera size={16} />
+                </button>
+                <input
+                  type="text"
+                  value={textInput}
+                  onChange={(e) => setTextInput(e.target.value)}
+                  placeholder="Type or snap fault photo..."
+                  style={{ flex: 1 }}
+                />
+                <button type="submit" className="btn btn-primary">
+                  <Send size={15} />
+                </button>
+              </form>
+
+              {snapshotPreview && (
+                <div className="row-card" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                  <img
+                    src={snapshotPreview}
+                    alt="Fault snapshot"
+                    style={{ width: 56, height: 42, objectFit: "cover", borderRadius: 6 }}
+                  />
+                  <span className="small-muted" style={{ flex: 1 }}>
+                    Snapshot {connected ? "sent to Gemini Live" : "staged"}
+                  </span>
+                  <button className="btn" style={{ padding: "4px 8px" }} onClick={() => setSnapshotPreview(null)}>
+                    Clear
+                  </button>
+                </div>
+              )}
+
+              <div className="chips">
+                {SAMPLE_PROMPTS.slice(0, 5).map((p) => (
+                  <button key={p.label} className="chip-btn" onClick={() => sendLiveText(p.text)}>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </section>
+          </div>
+        )}
+
+        {mobileTab === "actions" && (
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <CitationPanel
+              understanding={understanding}
+              sources={citations}
+              ragMs={lastRagMs}
+              actions={actions}
+              pendingActions={pendingActions}
+              onConfirmPending={handleConfirmPending}
+              onCancelPending={handleCancelPending}
+            />
+            <section className="card">
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <strong>Shift Handover &amp; Demo Controls</strong>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button className="btn btn-emerald" onClick={handleGenerateHandover}>
+                    Handover Brief
+                  </button>
+                  <button className="btn" onClick={handleResetDemo}>
+                    <RotateCcw size={13} /> Reset
+                  </button>
+                </div>
+              </div>
+            </section>
+          </div>
+        )}
+
+        {mobileTab === "status" && (
+          <MyStatusPanel state={plantState} selectedTech={selectedTech} onSelectTech={setSelectedTech} />
+        )}
+
+        {mobileTab === "test_device" && (
+          <DevicePlacementTest
+            noisyMicFilter={noisyMicFilter}
+            onToggleFilter={() => setNoisyMicFilter((v) => !v)}
+            connected={connected}
+            idleCountdownSec={idleCountdownSec}
+            onRunIdleFtrTest={handleRunIdleFtrTest}
+          />
+        )}
+
+        {/* Fixed 4-Tab Mobile Bottom Navigation */}
+        <nav className="mobile-bottom-nav" aria-label="FloorOps Mobile Navigation">
+          <button
+            className={`mobile-tab-btn ${mobileTab === "voice" ? "active" : ""}`}
+            onClick={() => setMobileTab("voice")}
+          >
+            <Mic size={20} />
+            <span>Voice</span>
+          </button>
+          <button
+            className={`mobile-tab-btn ${mobileTab === "actions" ? "active" : ""}`}
+            onClick={() => setMobileTab("actions")}
+          >
+            <ClipboardCheck size={20} />
+            <span>Actions</span>
+            {pendingActions.length > 0 && <span className="nav-badge">{pendingActions.length}</span>}
+          </button>
+          <button
+            className={`mobile-tab-btn ${mobileTab === "status" ? "active" : ""}`}
+            onClick={() => setMobileTab("status")}
+          >
+            <Activity size={20} />
+            <span>My Status</span>
+            {activeAlarmCount > 0 && <span className="nav-badge err">{activeAlarmCount}</span>}
+          </button>
+          <button
+            className={`mobile-tab-btn ${mobileTab === "test_device" ? "active" : ""}`}
+            onClick={() => setMobileTab("test_device")}
+          >
+            <Waves size={20} />
+            <span>Test Device</span>
+          </button>
+        </nav>
+      </div>
+    );
+  }
+
   return (
     <div className="app-shell">
       <header className="topbar">
@@ -524,6 +860,13 @@ export default function App() {
         </div>
 
         <div className="topbar-controls">
+          <button
+            className="btn btn-primary"
+            onClick={() => setViewMode("mobile")}
+            title="Switch to Mobile Technician View (4 Tabs + Device Placement Test)"
+          >
+            <Smartphone size={14} /> Mobile View
+          </button>
           <span className={`pill ${health?.gemini_configured ? "ok" : "warn"}`}>
             <Radio size={13} />
             {health?.gemini_configured ? `Gemini Live Ready (${health.model})` : "Set GEMINI_API_KEY in backend/.env"}
