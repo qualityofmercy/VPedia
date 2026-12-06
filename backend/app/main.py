@@ -141,12 +141,16 @@ async def voice_websocket(
     noisy_mode: bool = Query(default=False),
     voice: str = Query(default="Kore"),
     model: str | None = Query(default=None),
+    tech_name: str | None = Query(default=None),
+    ui_lang: str | None = Query(default=None),
 ) -> None:
     await live_bridge.handle_websocket(
         websocket=websocket,
         noisy_mode=noisy_mode,
         voice_name=voice,
         model_override=model,
+        tech_name=tech_name,
+        ui_lang=ui_lang,
     )
 
 

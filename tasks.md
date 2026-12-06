@@ -1,7 +1,7 @@
 # VPedia FloorOps — Project Task Tracker
 
 **Team:** V-Pedia | **Team Leader:** Nidhi Sharma  
-**Last Updated:** 2026-12-02
+**Last Updated:** 2026-12-06
 
 ---
 
@@ -56,3 +56,35 @@
 ### Track D — Final Verification & Pitch Deck Sync
 - [x] **D1.** Run full 13-test `pytest` suite (`1.48s`) + `tsc && vite build` (`1.72s`) and update [README.md](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/README.md) with Live CMMS REST (`port 8100`), Confirm-Execute-Verify, and PPE noise FTR benchmark runbook. *(Live Gemini cloud audio dry run ready once `GEMINI_API_KEY` is added to `backend/.env`.)*
 - [x] **D2.** Sync [VPedia_FloorOps_Pitch_Deck.html](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/VPedia_FloorOps_Pitch_Deck.html) and [PITCH_DECK_CONTENT.md](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/PITCH_DECK_CONTENT.md) with Live CMMS/ERP REST sync receipts, Confirm-Execute-Verify state machine, PPE noise barge-in benchmark, and 13/13 passing tests.
+
+---
+
+## Completed Tasks (Phase 4 — Production Cloud Run Deploy & Mobile-First Foundation)
+- [x] **4.1** Deploy VPedia FloorOps (Vertex AI `gemini-live-2.5-flash-native-audio`, `v1beta1`) and External Live CMMS/ERP REST API to Google Cloud Run (`asia-south1`).
+- [x] **4.2** Fix multi-turn audio receive loop (`while True` around `session.receive()`) and unlock `AudioContext` on user interaction.
+- [x] **4.3** Implement fuzzy phonetic part-ID matching (`resolve_part_id`, e.g., `PV 14` → `PV-14`, `BLTH t d 5m` → `BLT-HTD5M`) across local SQLite and external CMMS REST server.
+- [x] **4.4** Build mobile-first 4-tab technician shell (`Voice`, `Actions`, `My Status`, `Test Device`) with `Dashboard` toggle and update 13-slide Pitch Deck PDF.
+
+---
+
+## First UX & Code Review — Floor Worker Experience (Phase 5)
+*Review Date: 2026-12-06 | Scope: Codebase (`main@8a2c61a`) + Live Deployed App (`vpedia-floorops-614616088622.asia-south1.run.app`)*  
+*Focus: Optimize hands-free, gloved, high-noise (80–85 dB), vernacular usability for shop-floor maintenance technicians.*
+
+### Priority P0 — Core Usability, Hands-Free Feedback & Ergonomics
+- [x] **UX-01 — Processing State, Audio Earcons & Natural Scroll:** Add a visible `"Thinking / Checking SOPs..."` state during 3–9s live turns, Web Audio earcons (*Listening*, *Interrupted*, *Needs Confirmation*, *Verified*) in [audioPipeline.ts](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/audio/audioPipeline.ts), and remove nested mobile scroll-trapping with reliable auto-scroll in [App.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/App.tsx).
+- [x] **UX-02 — Actionable Offline/Text Query Handling:** Replace the developer fallback (`[RAG Preview]... GEMINI_API_KEY`) when typing while Voice is `OFF` with actual top-SOP diagnostic steps and a one-tap `"Start Voice"` CTA in [App.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/App.tsx).
+- [x] **UX-03 — Technician Context Propagation to Gemini Live:** Pass `selectedTech` (name, assigned line, shift, languages) over `/ws/voice` into [gemini_live.py](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/backend/app/gemini_live.py) `SYSTEM_INSTRUCTION` so machine queries, `requested_by`, and line-mismatch warnings automatically reflect the active technician.
+- [x] **UX-04 — Plain-Language Floor UI (De-Jargon Mobile Tabs):** Keep technical telemetry (`PPE DSP`, `dBFS`, `Hz`, `RAG ms`, `HTTP 201`, `Reset Demo DB`) in Dashboard View; simplify mobile labels (`Interrupt / Flush` → `Stop Talking`, Red/Amber/Green placement verdict, `"My Approvals & Completed Jobs"`, hide `Reset` on mobile) across [App.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/App.tsx), [CitationPanel.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/components/CitationPanel.tsx), and [DevicePlacementTest.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/components/DevicePlacementTest.tsx).
+- [x] **UX-05 — Sticky Header Fix & Gloved Touch Targets (`>= 48px`):** Prevent `.mobile-topbar` from clipping scrolled controls in [index.css](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/index.css); enlarge Camera (`Snap`), Send, quick prompts, and action buttons to `>= 48×48px` with clear visible labels.
+
+### Priority P1 — Vernacular Localization & Actionable Workflows
+- [x] **UX-06 — Vernacular UI Mode & Anti-Echo Prompting:** Add mobile UI language switcher (`English | Hinglish | हिंदी | தமிழ் | मराठी`) for tabs, main CTAs, and Confirm/Cancel buttons; refine `SYSTEM_INSTRUCTION` in [gemini_live.py](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/backend/app/gemini_live.py) to eliminate bilingual duplicate sentences in a single turn.
+- [x] **UX-07 — Enhanced Action Confirmation & LOTO Safety UX:** Extend pending action TTL (`120s` → `240s`) in [pending_actions.py](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/backend/app/pending_actions.py), add `"Confirm All"` for multi-action staging, and highlight LOTO isolation verification clearly on mechanical/hydraulic work orders.
+- [x] **UX-08 — Mobile Shift Handover Brief Viewer & Share:** Render generated `BRIEF-LIVE-*` content in a readable mobile card/sheet with **Copy**, **Web Share / WhatsApp**, and **Read Aloud** actions in [App.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/App.tsx).
+- [x] **UX-09 — Actionable `My Status` & Badge Polish:** Add one-tap `"Troubleshoot by Voice"` on alarmed machines and `"Complete WO"` / `"Reserve Part"` shortcuts in [MyStatusPanel.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/components/MyStatusPanel.tsx); fix pill wrapping on `390px` screens, scope the `My Status` nav badge to `selectedTech`, and swap manager downtime cost for operator-relevant info.
+
+### Priority P2 — Shop-Floor Resilience & Layout Polish
+- [x] **UX-10 — Screen Wake Lock & WebSocket Auto-Reconnect:** Acquire `navigator.wakeLock` during active voice sessions and add exponential-backoff reconnect with a `"Reconnecting..."` status banner in [App.tsx](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/App.tsx).
+- [x] **UX-11 — Mic Permission Recovery & Push-to-Talk Fallback:** Show clear mic-unblock instructions when `getUserMedia` is denied (instead of leaving WS half-open) and add an optional **Push-to-Talk (PTT)** mode for >90 dB impulse-noise zones.
+- [x] **UX-12 — Mobile-on-Desktop Nav Alignment & Tappable Citations:** Constrain `.mobile-bottom-nav` to `max-width: 640px` centered in [index.css](file:///c:/Users/sharm/OneDrive/Desktop/Nidhi/Vpdia/frontend/src/index.css) and make the `N cited` pill on `Voice` tappable to inspect SOP sources directly.

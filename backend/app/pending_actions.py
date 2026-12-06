@@ -64,7 +64,7 @@ class PendingActionManager:
     def __init__(
         self,
         connector: CmmsErpConnector,
-        ttl_sec: float = 120.0,
+        ttl_sec: float = 240.0,
         clock: Callable[[], float] | None = None,
     ) -> None:
         self.connector = connector

@@ -65,6 +65,49 @@ export class PcmPlayerQueue {
     this.ensureContext();
   }
 
+  /** Play subtle hands-free audio cues so a worker doesn't need to watch the screen. */
+  playEarcon(kind: "listening" | "interrupted" | "confirm" | "verified"): void {
+    try {
+      const ctx = this.ensureContext();
+      const now = ctx.currentTime;
+      const notes: Record<typeof kind, { freq: number; dur: number; delay: number }[]> = {
+        listening: [
+          { freq: 523.25, dur: 0.075, delay: 0 },
+          { freq: 659.25, dur: 0.09, delay: 0.07 },
+        ],
+        interrupted: [
+          { freq: 440, dur: 0.05, delay: 0 },
+          { freq: 330, dur: 0.06, delay: 0.045 },
+        ],
+        confirm: [
+          { freq: 587.33, dur: 0.08, delay: 0 },
+          { freq: 783.99, dur: 0.11, delay: 0.09 },
+        ],
+        verified: [
+          { freq: 523.25, dur: 0.065, delay: 0 },
+          { freq: 659.25, dur: 0.065, delay: 0.06 },
+          { freq: 783.99, dur: 0.11, delay: 0.12 },
+        ],
+      };
+
+      for (const n of notes[kind]) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(n.freq, now + n.delay);
+        gain.gain.setValueAtTime(0.0001, now + n.delay);
+        gain.gain.exponentialRampToValueAtTime(0.07, now + n.delay + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + n.delay + n.dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + n.delay);
+        osc.stop(now + n.delay + n.dur + 0.02);
+      }
+    } catch {
+      // Ignore audio cue failures if browser blocks audio
+    }
+  }
+
   enqueuePcm24k(buffer: ArrayBuffer): void {
     const ctx = this.ensureContext();
     const int16 = new Int16Array(buffer);

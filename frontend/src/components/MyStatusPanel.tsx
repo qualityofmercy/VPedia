@@ -1,13 +1,14 @@
-import { AlertTriangle, Boxes, ClipboardList, ShieldAlert, UserCheck, Wrench } from "lucide-react";
+import { AlertTriangle, Boxes, CheckCircle2, ClipboardList, Mic, ShieldAlert, UserCheck, Wrench } from "lucide-react";
 import type { PlantState } from "../types";
 
 interface Props {
   state: PlantState | null;
   selectedTech: string;
   onSelectTech: (techName: string) => void;
+  onAskVoice?: (prompt: string) => void;
 }
 
-export function MyStatusPanel({ state, selectedTech, onSelectTech }: Props) {
+export function MyStatusPanel({ state, selectedTech, onSelectTech, onAskVoice }: Props) {
   if (!state) {
     return (
       <section className="card">
@@ -43,12 +44,14 @@ export function MyStatusPanel({ state, selectedTech, onSelectTech }: Props) {
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {/* Operator Role Switcher */}
       <section className="card">
-        <div className="card-header">
+        <div className="card-header" style={{ flexWrap: "wrap" }}>
           <h2 className="card-title">
             <UserCheck size={17} color="#10b981" />
             My Floor Responsibility
           </h2>
-          <span className="pill warn mono">{state.plant_meta.shift_current}</span>
+          <span className="pill warn mono" style={{ whiteSpace: "nowrap" }}>
+            {state.plant_meta.shift_current.split("(")[0].trim()}
+          </span>
         </div>
 
         <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -117,7 +120,7 @@ export function MyStatusPanel({ state, selectedTech, onSelectTech }: Props) {
           {myMachines.map((m) => (
             <div key={m.machine_id} className="row-card">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <div>
+                <div style={{ minWidth: 0 }}>
                   <span className="mono" style={{ fontWeight: 700, color: "#7dd3fc" }}>
                     {m.machine_id}
                   </span>{" "}
@@ -127,20 +130,35 @@ export function MyStatusPanel({ state, selectedTech, onSelectTech }: Props) {
                   className={`pill ${
                     m.status === "RUNNING" ? "ok" : m.status === "ALARM" || m.status === "ESCALATED" ? "err" : "warn"
                   }`}
+                  style={{ whiteSpace: "nowrap", flexShrink: 0 }}
                 >
                   {m.status}
                 </span>
               </div>
               <div className="small-muted" style={{ marginTop: 4 }}>
-                {m.line} &bull; Downtime Cost: <strong>₹{m.downtime_cost_per_min_inr}/min</strong>
+                {m.line} &bull; Last Serviced: {m.last_serviced}
               </div>
               {m.active_alarm && (
-                <div style={{ marginTop: 6, fontSize: "0.8rem", color: "#fda4af", display: "flex", gap: 6 }}>
+                <div style={{ marginTop: 6, fontSize: "0.82rem", color: "#fda4af", display: "flex", gap: 6 }}>
                   <AlertTriangle size={14} style={{ flexShrink: 0, marginTop: 2 }} />
                   <span>
                     <strong className="mono">{m.active_alarm}</strong>: {m.alarm_summary}
                   </span>
                 </div>
+              )}
+              {onAskVoice && (m.active_alarm || m.status !== "RUNNING") && (
+                <button
+                  type="button"
+                  className="btn btn-primary mobile-touch-btn"
+                  style={{ marginTop: 8, width: "100%" }}
+                  onClick={() =>
+                    onAskVoice(
+                      `${m.machine_id} mein ${m.active_alarm ?? m.status} alarm aa raha hai, kya check karoon?`
+                    )
+                  }
+                >
+                  <Mic size={16} /> Troubleshoot by Voice
+                </button>
               )}
             </div>
           ))}
@@ -177,6 +195,16 @@ export function MyStatusPanel({ state, selectedTech, onSelectTech }: Props) {
                   <span className="mono">{wo.machine_id}</span> &bull; {wo.assigned_to}
                   {wo.loto_verified && " • LOTO Verified"}
                 </div>
+                {onAskVoice && wo.status !== "COMPLETED" && (
+                  <button
+                    type="button"
+                    className="btn btn-emerald mobile-touch-btn"
+                    style={{ marginTop: 8, width: "100%" }}
+                    onClick={() => onAskVoice(`Work order ${wo.work_order_id} complete mark kar do.`)}
+                  >
+                    <CheckCircle2 size={16} /> Mark Complete
+                  </button>
+                )}
               </div>
             ))
           )}
@@ -194,21 +222,40 @@ export function MyStatusPanel({ state, selectedTech, onSelectTech }: Props) {
         <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {mySpares.map((part) => (
             <div key={part.part_id} className="row-card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
-                <div>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                <div style={{ minWidth: 0 }}>
                   <span className="mono" style={{ fontWeight: 700, color: "#7dd3fc" }}>
                     {part.part_id}
                   </span>{" "}
                   <span>{part.name}</span>
                 </div>
-                <span className={`pill mono ${part.low_stock ? "err" : "ok"}`}>
+                <span
+                  className={`pill mono ${part.low_stock ? "err" : "ok"}`}
+                  style={{ whiteSpace: "nowrap", flexShrink: 0 }}
+                >
                   Qty: {part.qty_available}
                   {part.low_stock ? " LOW" : ""}
                 </span>
               </div>
               <div className="small-muted" style={{ marginTop: 3 }}>
-                {part.warehouse} &bull; {part.bin_location}
+                {part.warehouse} &bull; <strong>{part.bin_location}</strong>
               </div>
+              {onAskVoice && (
+                <button
+                  type="button"
+                  className={`btn mobile-touch-btn ${part.qty_available > 0 ? "" : "btn-amber"}`}
+                  style={{ marginTop: 8, width: "100%" }}
+                  onClick={() =>
+                    onAskVoice(
+                      part.qty_available > 0
+                        ? `1 ${part.part_id} spare part reserve kar do.`
+                        : `${part.part_id} ka stock khatam hai, 2 units ka purchase requisition bana do.`
+                    )
+                  }
+                >
+                  <Boxes size={16} /> {part.qty_available > 0 ? "Reserve 1 Unit" : "Request Reorder"}
+                </button>
+              )}
             </div>
           ))}
         </div>

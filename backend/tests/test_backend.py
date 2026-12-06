@@ -255,5 +255,9 @@ def test_fastapi_handlers_and_gemini_live_config() -> None:
     } == decl_names
 
     bridge = GeminiLiveBridge(EnterpriseDB(), ToolRouter(EnterpriseDB(), CrossLingualKnowledgeBase(EnterpriseDB())))
-    cfg_noisy = bridge._build_config(noisy_mode=True)
+    cfg_noisy = bridge._build_config(noisy_mode=True, tech_name="Ramesh Verma")
     assert cfg_noisy.realtime_input_config is not None
+    assert isinstance(cfg_noisy.system_instruction, str)
+    assert "Ramesh Verma" in cfg_noisy.system_instruction
+    assert "CNC-L3-02" in cfg_noisy.system_instruction
+    assert "Line 3" in cfg_noisy.system_instruction

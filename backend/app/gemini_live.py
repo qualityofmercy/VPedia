@@ -23,6 +23,7 @@ SYSTEM_INSTRUCTION = """You are VPedia FloorOps, a real-time hands-free voice AI
 CORE BEHAVIOR:
 1. LANGUAGE & REGISTER:
    - Automatically understand and respond in the exact language or code-switched mix the user speaks (Hinglish, Hindi, Tamil/Tanglish, Marathi, or English).
+   - Respond ONCE in the user's spoken language/mix. NEVER repeat, duplicate, or translate the same answer into a second language in the same turn (for example, do not answer in Hindi and then repeat the same sentence in English).
    - Keep spoken answers crisp, practical, and step-by-step (2-4 short sentences per turn) because the technician is standing beside noisy machinery wearing PPE.
 2. MULTI-SOURCE GROUNDING:
    - For any technical question, fault, alarm, or procedure, ALWAYS call `search_enterprise_knowledge` first (translating or adding English technical keywords into `query_en` alongside any machine ID or alarm code).
@@ -54,7 +55,71 @@ class GeminiLiveBridge:
             self.connector = connector
         self.tool_router = tool_router
 
-    def _build_config(self, noisy_mode: bool = False, voice_name: str = "Kore") -> types.LiveConnectConfig:
+    def _build_system_instruction(self, tech_name: str | None = None, ui_lang: str | None = None) -> str:
+        lang_map = {
+            "en": "English",
+            "hinglish": "Hinglish (natural Hindi-English mix)",
+            "hi": "Hindi",
+            "ta": "Tamil / Tanglish",
+            "mr": "Marathi",
+        }
+        instruction = SYSTEM_INSTRUCTION
+        if ui_lang and ui_lang.lower() in lang_map:
+            instruction += f"\n- UI Language Preference: {lang_map[ui_lang.lower()]} (still mirror whatever language the worker speaks)."
+
+        clean_name = (tech_name or "").strip()
+        if not clean_name or clean_name.upper() == "ALL":
+            return instruction
+
+        try:
+            state = self.connector.get_full_state()
+        except Exception:
+            return instruction
+
+        tech = next(
+            (t for t in state.get("technicians", []) if str(t.get("name", "")).lower() == clean_name.lower()),
+            None,
+        )
+        if not tech:
+            return instruction
+
+        line_filter = str(tech.get("assigned_line", "")).lower()
+        assigned_machines = [
+            m
+            for m in state.get("machines", [])
+            if line_filter and line_filter in str(m.get("line", "")).lower()
+        ]
+        machine_summary = (
+            ", ".join(
+                f"{m['machine_id']} ({m['name']} — {m['status']}"
+                + (f", alarm {m['active_alarm']}" if m.get("active_alarm") else "")
+                + ")"
+                for m in assigned_machines
+            )
+            if assigned_machines
+            else "All plant lines"
+        )
+        langs = ", ".join(tech.get("languages") or ["Hinglish", "English"])
+        context_block = (
+            "\n\nACTIVE FLOOR TECHNICIAN CONTEXT:\n"
+            f"- Logged-in Technician: {tech['name']} ({tech.get('role', 'Technician')})\n"
+            f"- Assigned Line & Shift: {tech.get('assigned_line', 'Plant Floor')} | {tech.get('shift', '')} ({tech.get('status', 'AVAILABLE')})\n"
+            f"- Preferred Languages: {langs}\n"
+            f"- Directly Responsible Machine(s): {machine_summary}\n"
+            "- CONTEXT RULES:\n"
+            f"  * When the technician says 'my machine' / 'meri machine' / 'yahan alarm hai' without naming a machine ID, default to their assigned machine(s) above.\n"
+            f"  * Default `requested_by`, `reported_by`, and `captured_by` to '{tech['name']}' unless another person is named.\n"
+            f"  * If asked to assign a work order to '{tech['name']}' for a machine OUTSIDE {tech.get('assigned_line', 'their line')}, briefly flag the line mismatch before staging or confirming."
+        )
+        return instruction + context_block
+
+    def _build_config(
+        self,
+        noisy_mode: bool = False,
+        voice_name: str = "Kore",
+        tech_name: str | None = None,
+        ui_lang: str | None = None,
+    ) -> types.LiveConnectConfig:
         start_sens = (
             types.StartSensitivity.START_SENSITIVITY_LOW
             if noisy_mode
@@ -67,7 +132,7 @@ class GeminiLiveBridge:
                     prebuilt_voice_config=types.PrebuiltVoiceConfig(voice_name=voice_name)
                 )
             ),
-            system_instruction=SYSTEM_INSTRUCTION,
+            system_instruction=self._build_system_instruction(tech_name=tech_name, ui_lang=ui_lang),
             tools=build_gemini_tools(),
             input_audio_transcription=types.AudioTranscriptionConfig(),
             output_audio_transcription=types.AudioTranscriptionConfig(),
@@ -89,6 +154,8 @@ class GeminiLiveBridge:
         noisy_mode: bool = False,
         voice_name: str = "Kore",
         model_override: str | None = None,
+        tech_name: str | None = None,
+        ui_lang: str | None = None,
     ) -> None:
         await websocket.accept()
 
@@ -121,7 +188,12 @@ class GeminiLiveBridge:
             }
 
         client = genai.Client(**client_kwargs)
-        config = self._build_config(noisy_mode=noisy_mode, voice_name=voice_name)
+        config = self._build_config(
+            noisy_mode=noisy_mode,
+            voice_name=voice_name,
+            tech_name=tech_name,
+            ui_lang=ui_lang,
+        )
 
         turn_metrics: dict[str, Any] = {
             "last_user_activity_ts": None,
@@ -139,6 +211,7 @@ class GeminiLiveBridge:
                         "model": model,
                         "noisy_mode": noisy_mode,
                         "voice": voice_name,
+                        "technician": tech_name,
                     }
                 )
 

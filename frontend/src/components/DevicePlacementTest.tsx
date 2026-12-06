@@ -214,22 +214,30 @@ export function DevicePlacementTest({
   };
 
   const meterPct = Math.max(0, Math.min(100, Math.round(((liveDb + 65) / 65) * 100)));
+  const noiseLevelLabel =
+    liveDb <= -42 ? "Quiet" : liveDb <= -24 ? "Moderate Noise" : "Loud Machine Noise";
+  const verdictHeadline =
+    result?.verdict === "EXCELLENT"
+      ? "GOOD SPOT — Ready to Talk"
+      : result?.verdict === "ACCEPTABLE"
+      ? "OKAY — Angle Phone Toward You"
+      : "TOO NOISY — Move Phone Closer";
 
   return (
     <section className="card">
       <div className="card-header">
         <h2 className="card-title">
           <Waves size={18} color="#38bdf8" />
-          Shop-Floor Device Placement Test
+          Check Phone Spot &amp; Mic
         </h2>
-        <span className={`pill mono ${noisyMicFilter ? "ok" : "warn"}`}>
-          PPE DSP: {noisyMicFilter ? "ON" : "OFF"}
+        <span className={`pill ${noisyMicFilter ? "ok" : "warn"}`}>
+          Noise Filter: {noisyMicFilter ? "ON" : "OFF"}
         </span>
       </div>
 
       <p className="small-muted" style={{ margin: 0, lineHeight: 1.5 }}>
-        Place your phone where you plan to mount it, stand at your normal working spot beside the machine, and run this
-        2-step acoustic test to verify if your voice is clearly heard over machine sound.
+        Mount or place your phone where you want it, stand at your work spot, and run this quick 2-step check to make
+        sure FloorOps can hear you clearly over machine sound.
       </p>
 
       {micError && (
@@ -242,36 +250,37 @@ export function DevicePlacementTest({
       <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         <input
           type="text"
+          className="mobile-input"
           value={distanceNote}
           onChange={(e) => setDistanceNote(e.target.value)}
-          placeholder="Placement note (e.g., 1.5m on magnetic stand)"
+          placeholder="Where is the phone? (e.g., 1.5m on stand)"
           style={{ flex: 1, minWidth: 200 }}
         />
-        <button className="btn" onClick={onToggleFilter} disabled={phase !== "idle" && phase !== "done"}>
-          <Volume2 size={14} /> {noisyMicFilter ? "PPE Filter: ON" : "PPE Filter: OFF"}
+        <button
+          className="btn mobile-touch-btn"
+          onClick={onToggleFilter}
+          disabled={phase !== "idle" && phase !== "done"}
+        >
+          <Volume2 size={16} /> {noisyMicFilter ? "Noise Filter: ON" : "Noise Filter: OFF"}
         </button>
       </div>
 
-      {/* Live Acoustic Level Bar */}
+      {/* Live Sound Level Bar */}
       <div className="row-card" style={{ background: "#09111f" }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
           <span className="small-muted">
             {phase === "measuring_noise"
-              ? `Measuring machine noise floor... stay silent (${countdown}s)`
+              ? `Listening to machine sound... stay silent (${countdown}s)`
               : phase === "measuring_voice"
               ? `Speak from your work spot now! (${countdown}s)`
-              : "Live Mic & Band Meter"}
+              : "Live Mic Level"}
           </span>
-          <span className="mono" style={{ fontSize: "0.84rem", fontWeight: 700, color: "#38bdf8" }}>
-            {liveDb} dBFS
+          <span style={{ fontSize: "0.82rem", fontWeight: 700, color: "#38bdf8" }}>
+            {noiseLevelLabel}
           </span>
         </div>
         <div className="meter-bar" style={{ height: 10 }}>
           <div className="meter-fill" style={{ width: `${meterPct}%` }} />
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", marginTop: 8 }} className="small-muted mono">
-          <span>Motor Rumble (&lt;140 Hz): {liveRumblePct}%</span>
-          <span>Speech Band (0.3–3.4 kHz): {liveSpeechPct}%</span>
         </div>
       </div>
 
@@ -286,7 +295,7 @@ export function DevicePlacementTest({
           <div style={{ textAlign: "left" }}>
             <div>1. Measure Machine Noise (5s)</div>
             <div className="small-muted" style={{ color: "inherit", opacity: 0.85 }}>
-              {noiseFloorDb !== null ? `Measured: ${noiseFloorDb} dBFS` : "Stay silent beside machine"}
+              {noiseFloorDb !== null ? "Machine noise recorded ✓" : "Stay silent beside machine"}
             </div>
           </div>
         </button>
@@ -328,7 +337,7 @@ export function DevicePlacementTest({
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
               <CheckCircle2
-                size={18}
+                size={20}
                 color={
                   result.verdict === "EXCELLENT"
                     ? "#10b981"
@@ -337,58 +346,73 @@ export function DevicePlacementTest({
                     : "#f43f5e"
                 }
               />
-              <strong style={{ fontSize: "0.95rem" }}>
-                Placement Verdict: {result.verdict} (SNR +{result.snrDb} dB)
-              </strong>
+              <strong style={{ fontSize: "0.96rem" }}>{verdictHeadline}</strong>
             </div>
             <button
               className="btn"
-              style={{ padding: "4px 9px", fontSize: "0.72rem" }}
+              style={{ padding: "6px 10px", fontSize: "0.75rem" }}
               onClick={() => {
                 setResult(null);
                 setNoiseFloorDb(null);
                 setPhase("idle");
               }}
             >
-              <RotateCcw size={12} /> Retest
+              <RotateCcw size={13} /> Retest
             </button>
           </div>
 
-          <p style={{ margin: "8px 0", fontSize: "0.83rem", lineHeight: 1.45 }}>{result.recommendation}</p>
-
-          <div className="chips">
-            <span className="pill mono">Spot: {distanceNote}</span>
-            <span className="pill mono">Machine Floor: {result.noiseDb} dBFS</span>
-            <span className="pill info mono">Voice Peak: {result.voicePeakDb} dBFS</span>
-            <span className="pill ok mono">Speech Band Share: {result.speechClarityPct}%</span>
-          </div>
+          <p style={{ margin: "8px 0 4px", fontSize: "0.84rem", lineHeight: 1.45 }}>{result.recommendation}</p>
         </div>
       )}
 
-      {/* Optional Live Gemini Idle-Noise FTR Check */}
-      <div
-        className="row-card"
-        style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}
-      >
-        <div>
-          <strong style={{ fontSize: "0.82rem" }}>
-            <Radio size={14} style={{ verticalAlign: "middle", marginRight: 6 }} />
-            Live Gemini False-Trigger Test (15s)
-          </strong>
-          <div className="small-muted">
-            {connected
-              ? "Verify that ambient machine noise causes 0 false interrupts on the live Gemini session."
-              : "Connect Live Voice on the Voice tab first to run the 15s cloud VAD FTR test."}
+      {/* Collapsible Technical Details (for supervisors / engineers) */}
+      <details className="row-card" style={{ cursor: "pointer" }}>
+        <summary className="small-muted" style={{ fontWeight: 600 }}>
+          Technical Audio Details &amp; False-Trigger Test
+        </summary>
+        <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 10 }}>
+          <div className="chips">
+            <span className="pill mono">Live: {liveDb} dBFS</span>
+            <span className="pill mono">Rumble (&lt;140 Hz): {liveRumblePct}%</span>
+            <span className="pill mono">Speech Band: {liveSpeechPct}%</span>
+            {result && (
+              <>
+                <span className="pill info mono">SNR +{result.snrDb} dB</span>
+                <span className="pill mono">Floor: {result.noiseDb} dBFS</span>
+                <span className="pill ok mono">Voice Peak: {result.voicePeakDb} dBFS</span>
+              </>
+            )}
+          </div>
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "center",
+              gap: 10,
+              flexWrap: "wrap",
+            }}
+          >
+            <div>
+              <strong style={{ fontSize: "0.8rem" }}>
+                <Radio size={13} style={{ verticalAlign: "middle", marginRight: 5 }} />
+                15s Idle-Noise False-Trigger Check
+              </strong>
+              <div className="small-muted">
+                {connected
+                  ? "Verify ambient machine noise causes 0 false interrupts on the live session."
+                  : "Start Voice on the Voice tab first to run this check."}
+              </div>
+            </div>
+            <button
+              className="btn btn-amber"
+              disabled={!connected || idleCountdownSec > 0}
+              onClick={onRunIdleFtrTest}
+            >
+              {idleCountdownSec > 0 ? `Testing (${idleCountdownSec}s)...` : "Run 15s Test"}
+            </button>
           </div>
         </div>
-        <button
-          className="btn btn-amber"
-          disabled={!connected || idleCountdownSec > 0}
-          onClick={onRunIdleFtrTest}
-        >
-          {idleCountdownSec > 0 ? `Testing (${idleCountdownSec}s)...` : "Run 15s FTR Test"}
-        </button>
-      </div>
+      </details>
     </section>
   );
 }

@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Activity,
+  AlertTriangle,
   AudioLines,
   Camera,
   ClipboardCheck,
   Clock,
+  Copy,
   LayoutDashboard,
   Mic,
   MicOff,
   Radio,
   RotateCcw,
   Send,
+  Share2,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
@@ -31,6 +34,7 @@ import { DevicePlacementTest } from "./components/DevicePlacementTest";
 import { EnterpriseBoard } from "./components/EnterpriseBoard";
 import { MyStatusPanel } from "./components/MyStatusPanel";
 import { TelemetryRoiPanel } from "./components/TelemetryRoiPanel";
+import { getWorkerStrings, UI_LANG_OPTIONS, type UiLang } from "./i18n";
 import type {
   AcousticMetrics,
   ActionEvent,
@@ -81,12 +85,47 @@ function nowTime(): string {
   return new Date().toLocaleTimeString("en-IN", { hour12: false });
 }
 
+function friendlyToolLabel(tool: string | null): string {
+  if (!tool) return "Thinking & checking manuals...";
+  const map: Record<string, string> = {
+    search_enterprise_knowledge: "Checking SOP manuals & past tickets...",
+    check_spare_inventory: "Checking spare parts & store racks...",
+    check_technician_availability: "Checking shift technician availability...",
+    create_work_order: "Preparing work order for confirmation...",
+    complete_work_order: "Preparing work order closure...",
+    reserve_spare_part: "Preparing spare part reservation...",
+    create_purchase_requisition: "Preparing purchase requisition...",
+    log_fault_event: "Preparing fault log...",
+    escalate_to_supervisor: "Preparing supervisor escalation...",
+    log_quality_hold: "Preparing quality hold...",
+    triage_plant_priorities: "Checking plant priority queue...",
+    capture_shift_insight: "Saving shift tip for next shift...",
+    generate_shareable_handover: "Generating shift handover brief...",
+    confirm_pending_action: "Executing & verifying in CMMS...",
+    cancel_pending_action: "Cancelling pending action...",
+  };
+  return map[tool] ?? `Running ${tool}...`;
+}
+
 export default function App() {
   const [viewMode, setViewMode] = useState<"mobile" | "dashboard">(() =>
     typeof window !== "undefined" && window.innerWidth < 900 ? "mobile" : "dashboard"
   );
   const [mobileTab, setMobileTab] = useState<"voice" | "actions" | "status" | "test_device">("voice");
   const [selectedTech, setSelectedTech] = useState<string>("Ramesh Verma");
+  const [uiLang, setUiLang] = useState<UiLang>(() => {
+    if (typeof window === "undefined") return "en";
+    const saved = window.localStorage.getItem("vpedia_ui_lang") as UiLang | null;
+    return saved && ["en", "hinglish", "hi", "ta", "mr"].includes(saved) ? saved : "en";
+  });
+  const s = getWorkerStrings(uiLang);
+
+  const handleChangeUiLang = (next: UiLang) => {
+    setUiLang(next);
+    if (typeof window !== "undefined") {
+      window.localStorage.setItem("vpedia_ui_lang", next);
+    }
+  };
   const [health, setHealth] = useState<{
     gemini_configured: boolean;
     model: string;
@@ -95,8 +134,14 @@ export default function App() {
   } | null>(null);
   const [plantState, setPlantState] = useState<PlantState | null>(null);
   const [connected, setConnected] = useState(false);
+  const [reconnecting, setReconnecting] = useState(false);
+  const [reconnectAttempt, setReconnectAttempt] = useState(0);
   const [micActive, setMicActive] = useState(false);
+  const [micDenied, setMicDenied] = useState(false);
+  const [pttMode, setPttMode] = useState(false);
+  const [pttPressed, setPttPressed] = useState(false);
   const [agentSpeaking, setAgentSpeaking] = useState(false);
+  const [agentThinking, setAgentThinking] = useState(false);
   const [interruptedFlash, setInterruptedFlash] = useState(false);
   const [noiseSimOn, setNoiseSimOn] = useState(false);
   const [micNoiseMixOn, setMicNoiseMixOn] = useState(false);
@@ -111,6 +156,8 @@ export default function App() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [textInput, setTextInput] = useState("");
   const [snapshotPreview, setSnapshotPreview] = useState<string | null>(null);
+  const [briefCopied, setBriefCopied] = useState(false);
+  const [briefSpeaking, setBriefSpeaking] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -131,6 +178,56 @@ export default function App() {
   const playerRef = useRef<PcmPlayerQueue | null>(null);
   const noiseRef = useRef<PlantNoiseSimulator | null>(null);
   const transcriptEndRef = useRef<HTMLDivElement | null>(null);
+  const wakeLockRef = useRef<WakeLockSentinel | null>(null);
+  const manualDisconnectRef = useRef(false);
+  const reconnectAttemptsRef = useRef(0);
+  const reconnectTimerRef = useRef<number | null>(null);
+  const pttModeRef = useRef(false);
+  const pttPressedRef = useRef(false);
+
+  const togglePttMode = (next: boolean) => {
+    setPttMode(next);
+    pttModeRef.current = next;
+    setPttPressed(false);
+    pttPressedRef.current = false;
+  };
+
+  const handlePttStart = () => {
+    if (!connected || !pttModeRef.current) return;
+    playerRef.current?.flush();
+    pttPressedRef.current = true;
+    setPttPressed(true);
+  };
+
+  const handlePttEnd = () => {
+    if (!pttPressedRef.current) return;
+    pttPressedRef.current = false;
+    setPttPressed(false);
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      setAgentThinking(true);
+      wsRef.current.send(JSON.stringify({ type: "audio_stream_end" }));
+    }
+  };
+
+  const acquireWakeLock = async () => {
+    try {
+      if (typeof navigator !== "undefined" && "wakeLock" in navigator && !wakeLockRef.current) {
+        wakeLockRef.current = await navigator.wakeLock.request("screen");
+        wakeLockRef.current.addEventListener("release", () => {
+          wakeLockRef.current = null;
+        });
+      }
+    } catch {
+      // Ignore unsupported or battery-saver wake lock rejection
+    }
+  };
+
+  const releaseWakeLock = () => {
+    if (wakeLockRef.current) {
+      void wakeLockRef.current.release();
+      wakeLockRef.current = null;
+    }
+  };
 
   const fetchStateAndHealth = async () => {
     try {
@@ -151,6 +248,11 @@ export default function App() {
     playerRef.current = new PcmPlayerQueue((speaking) => setAgentSpeaking(speaking));
     noiseRef.current = new PlantNoiseSimulator();
     return () => {
+      manualDisconnectRef.current = true;
+      if (reconnectTimerRef.current !== null) {
+        window.clearTimeout(reconnectTimerRef.current);
+      }
+      releaseWakeLock();
       micRef.current?.stop();
       playerRef.current?.close();
       noiseRef.current?.stop();
@@ -159,8 +261,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    transcriptEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [transcripts]);
+    const onVisChange = () => {
+      if (document.visibilityState === "visible" && connected) {
+        void acquireWakeLock();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisChange);
+    return () => document.removeEventListener("visibilitychange", onVisChange);
+  }, [connected]);
+
+  useEffect(() => {
+    transcriptEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [transcripts, agentThinking, pendingActions.length]);
 
   // Live 1s countdown for pending confirmation cards
   useEffect(() => {
@@ -175,17 +287,23 @@ export default function App() {
     return () => window.clearInterval(id);
   }, [pendingActions.length]);
 
-  const appendTranscript = (role: TranscriptItem["role"], text: string, mergeIfSameRole = false) => {
+  const appendTranscript = (
+    role: TranscriptItem["role"],
+    text: string,
+    mergeIfSameRole = false,
+    extra?: Pick<TranscriptItem, "sourceChips" | "showStartVoiceCta">
+  ) => {
     setTranscripts((prev) => {
       if (mergeIfSameRole && prev.length > 0 && prev[prev.length - 1].role === role) {
         const updated = [...prev];
         updated[updated.length - 1] = {
           ...updated[updated.length - 1],
           text: `${updated[updated.length - 1].text} ${text}`.replace(/\s+/g, " ").trim(),
+          ...(extra ?? {}),
         };
         return updated;
       }
-      return [...prev, { id: `${Date.now()}-${Math.random()}`, role, text, timestamp: nowTime() }];
+      return [...prev, { id: `${Date.now()}-${Math.random()}`, role, text, timestamp: nowTime(), ...(extra ?? {}) }];
     });
   };
 
@@ -232,18 +350,41 @@ export default function App() {
     }, 1000);
   };
 
-  const connectAndStartMic = async () => {
+  const connectAndStartMic = async (isRetry = false) => {
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    if (!isRetry) {
+      manualDisconnectRef.current = false;
+      reconnectAttemptsRef.current = 0;
+      setReconnectAttempt(0);
+    }
     setErrorMsg(null);
+    setMicDenied(false);
     playerRef.current?.unlock();
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
-    const wsUrl = `${proto}://${window.location.host}/ws/voice?noisy_mode=${noisyMicFilter}`;
+    const params = new URLSearchParams({ noisy_mode: String(noisyMicFilter), ui_lang: uiLang });
+    if (selectedTech && selectedTech !== "ALL") {
+      params.set("tech_name", selectedTech);
+    }
+    const wsUrl = `${proto}://${window.location.host}/ws/voice?${params.toString()}`;
     const ws = new WebSocket(wsUrl);
     ws.binaryType = "arraybuffer";
     wsRef.current = ws;
 
     ws.onopen = async () => {
       setConnected(true);
-      appendTranscript("system", `Connected to Gemini Live (${noisyMicFilter ? "Plant Noise Filter ON" : "Standard Mic"}).`);
+      setReconnecting(false);
+      reconnectAttemptsRef.current = 0;
+      setReconnectAttempt(0);
+      void acquireWakeLock();
+      appendTranscript(
+        "system",
+        isRetry
+          ? "Reconnected to FloorOps Voice."
+          : `Connected to FloorOps Voice (${noisyMicFilter ? "Noise Filter ON" : "Standard Mic"}).`
+      );
       try {
         const mic = new MicCaptureManager();
         micRef.current = mic;
@@ -256,38 +397,52 @@ export default function App() {
             setEstSnrDb(snrDb);
           },
           onPcmChunk: (pcm) => {
-            if (ws.readyState === WebSocket.OPEN) {
+            if (ws.readyState === WebSocket.OPEN && (!pttModeRef.current || pttPressedRef.current)) {
               ws.send(pcm);
             }
           },
         });
         setMicActive(true);
       } catch (err) {
-        setErrorMsg(`Microphone error: ${err instanceof Error ? err.message : String(err)}`);
+        const msg = err instanceof Error ? err.message : String(err);
+        manualDisconnectRef.current = true;
+        setMicDenied(true);
+        setErrorMsg(`Microphone blocked (${msg}). Allow microphone access and tap Retry.`);
+        ws.close();
       }
     };
 
     ws.onmessage = (event) => {
       if (event.data instanceof ArrayBuffer) {
+        setAgentThinking(false);
         playerRef.current?.enqueuePcm24k(event.data);
         return;
       }
       const msg = JSON.parse(String(event.data));
       if (msg.type === "session_ready") {
-        appendTranscript("system", `Session ready on ${msg.model}. Speak in Hinglish, Hindi, Tanglish, or English.`);
+        playerRef.current?.playEarcon("listening");
+        appendTranscript("system", "Voice ready — speak in Hinglish, Hindi, Marathi, Tanglish, or English.");
       } else if (msg.type === "interrupted") {
         const flushMs = playerRef.current?.flush() ?? 0;
+        setAgentThinking(false);
+        playerRef.current?.playEarcon("interrupted");
         setLastFlushMs(flushMs);
         setBargeInCount((c) => c + 1);
         if (msg.acoustic_metrics) setAcousticMetrics(msg.acoustic_metrics);
         setInterruptedFlash(true);
         setTimeout(() => setInterruptedFlash(false), 1200);
-        appendTranscript("system", `Barge-in detected: playback flushed in ${flushMs} ms.`);
+        appendTranscript("system", `Interrupted — listening to you.`);
       } else if (msg.type === "acoustic_metrics") {
         setAcousticMetrics(msg.metrics);
       } else if (msg.type === "transcript") {
+        if (msg.role === "user") {
+          setAgentThinking(true);
+        } else if (msg.role === "assistant") {
+          setAgentThinking(false);
+        }
         appendTranscript(msg.role, msg.text, true);
       } else if (msg.type === "tool_start") {
+        setAgentThinking(true);
         setActiveTool(msg.tool);
       } else if (msg.type === "citations") {
         setActiveTool(null);
@@ -297,6 +452,7 @@ export default function App() {
         setGroundedTurns((g) => g + 1);
       } else if (msg.type === "pending_action") {
         setActiveTool(null);
+        playerRef.current?.playEarcon("confirm");
         const pa: PendingAction = msg.pending_action;
         setPendingActions((prev) => [pa, ...prev.filter((p) => p.pending_id !== pa.pending_id)]);
         appendTranscript("system", `Awaiting Confirmation (${pa.pending_id}): ${pa.read_back_summary}`);
@@ -305,6 +461,7 @@ export default function App() {
         setPendingActions((prev) => prev.filter((p) => p.pending_id !== pa.pending_id));
       } else if (msg.type === "action_executed") {
         setActiveTool(null);
+        playerRef.current?.playEarcon("verified");
         setActions((prev) => [
           {
             id: `${Date.now()}-${Math.random()}`,
@@ -335,8 +492,10 @@ export default function App() {
       } else if (msg.type === "usage") {
         setTotalTokens(msg.total_token_count || 0);
       } else if (msg.type === "turn_complete") {
+        setAgentThinking(false);
         setActiveTool(null);
       } else if (msg.type === "error") {
+        setAgentThinking(false);
         setErrorMsg(msg.message);
         appendTranscript("system", `Error: ${msg.message}`);
       }
@@ -345,14 +504,42 @@ export default function App() {
     ws.onclose = () => {
       setConnected(false);
       setMicActive(false);
+      setAgentThinking(false);
+      setActiveTool(null);
       micRef.current?.stop();
       playerRef.current?.flush();
+      releaseWakeLock();
+
+      if (!manualDisconnectRef.current && reconnectAttemptsRef.current < 4) {
+        const nextAttempt = reconnectAttemptsRef.current + 1;
+        reconnectAttemptsRef.current = nextAttempt;
+        setReconnectAttempt(nextAttempt);
+        setReconnecting(true);
+        const delayMs = Math.min(1000 * 2 ** (nextAttempt - 1), 8000);
+        reconnectTimerRef.current = window.setTimeout(() => {
+          void connectAndStartMic(true);
+        }, delayMs);
+      } else if (!manualDisconnectRef.current) {
+        setReconnecting(false);
+        setErrorMsg("Voice connection dropped. Tap Start Hands-Free Voice to reconnect.");
+      }
     };
   };
 
   const disconnectSession = () => {
+    manualDisconnectRef.current = true;
+    if (reconnectTimerRef.current !== null) {
+      window.clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+    }
+    setReconnecting(false);
+    setReconnectAttempt(0);
+    reconnectAttemptsRef.current = 0;
+    releaseWakeLock();
     micRef.current?.stop();
     setMicActive(false);
+    setAgentThinking(false);
+    setActiveTool(null);
     playerRef.current?.flush();
     wsRef.current?.close();
     wsRef.current = null;
@@ -364,6 +551,7 @@ export default function App() {
     if (!clean) return;
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       playerRef.current?.flush();
+      setAgentThinking(true);
       wsRef.current.send(JSON.stringify({ type: "text", text: clean }));
       setTextInput("");
     } else {
@@ -374,36 +562,59 @@ export default function App() {
   const runLocalRagPreview = async (query: string) => {
     const t0 = performance.now();
     appendTranscript("user", query);
-    const res = await fetch("/api/rag/search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
-    });
-    if (res.ok) {
-      const data = await res.json();
-      setUnderstanding(data.understanding);
-      setCitations(data.results || []);
-      setLastRagMs(data.rag_ms ?? null);
-      setGroundedTurns((g) => g + 1);
-      setTotalTurns((t) => t + 1);
-      setLatencies((prev) => [
-        ...prev,
-        {
-          turn: prev.length + 1,
-          ttfb_ms: Math.round(performance.now() - t0),
-          rag_ms: data.rag_ms ?? 0,
-          tool_ms: data.rag_ms ?? 0,
-        },
-      ]);
-      const topDoc = data.results?.[0];
-      appendTranscript(
-        "assistant",
-        topDoc
-          ? `[RAG Preview] Matched ${data.results.length} sources (${topDoc.doc_id}: ${topDoc.title}). Connect Live Voice with GEMINI_API_KEY for full spoken Hinglish synthesis & actions.`
-          : "[RAG Preview] No matching document found."
-      );
-    }
     setTextInput("");
+    setAgentThinking(true);
+    try {
+      const res = await fetch("/api/rag/search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        const docs: CitationSource[] = data.results || [];
+        setUnderstanding(data.understanding);
+        setCitations(docs);
+        setLastRagMs(data.rag_ms ?? null);
+        setGroundedTurns((g) => g + 1);
+        setTotalTurns((t) => t + 1);
+        setLatencies((prev) => [
+          ...prev,
+          {
+            turn: prev.length + 1,
+            ttfb_ms: Math.round(performance.now() - t0),
+            rag_ms: data.rag_ms ?? 0,
+            tool_ms: data.rag_ms ?? 0,
+          },
+        ]);
+        const topDoc = docs[0];
+        if (topDoc) {
+          const secondDoc = docs[1];
+          const bodyLines = [
+            `${topDoc.doc_id} — ${topDoc.title}`,
+            topDoc.excerpt,
+            ...(secondDoc ? [`Related (${secondDoc.doc_id}): ${secondDoc.excerpt.slice(0, 160)}${secondDoc.excerpt.length > 160 ? "..." : ""}`] : []),
+          ];
+          appendTranscript("assistant", bodyLines.join("\n\n"), false, {
+            sourceChips: docs.map((d) => d.doc_id),
+            showStartVoiceCta: true,
+          });
+        } else {
+          appendTranscript(
+            "assistant",
+            "No matching SOP or ticket found. Try mentioning the machine or alarm code (e.g., Line 3 ALM-402, Line 2 HYD-118, or Line 1 belt), or start Voice to describe the issue hands-free.",
+            false,
+            { showStartVoiceCta: true }
+          );
+        }
+      } else {
+        setErrorMsg("Could not search plant manuals right now. Please try again.");
+      }
+    } catch {
+      setErrorMsg("Unable to reach the plant server. Check network connection and retry.");
+    } finally {
+      setAgentThinking(false);
+    }
   };
 
   const handleSnapshotUpload = (file: File | undefined) => {
@@ -425,6 +636,7 @@ export default function App() {
         const prompt =
           textInput.trim() || "Yeh fault snapshot dekho aur matching SOP aur spare parts check karo.";
         if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+          setAgentThinking(true);
           wsRef.current.send(
             JSON.stringify({
               type: "image",
@@ -485,7 +697,15 @@ export default function App() {
           ]);
         }
       }
+      playerRef.current?.playEarcon("verified");
       appendTranscript("system", `Confirmed & verified ${pendingId} via tap.`);
+    }
+  };
+
+  const handleConfirmAllPending = async () => {
+    const ids = pendingActions.map((p) => p.pending_id);
+    for (const id of ids) {
+      await handleConfirmPending(id);
     }
   };
 
@@ -512,6 +732,7 @@ export default function App() {
       const data = await res.json();
       setPlantState(data.state);
       if (data.result?.success) {
+        playerRef.current?.playEarcon("verified");
         setActions((prev) => [
           {
             id: `${Date.now()}`,
@@ -525,9 +746,74 @@ export default function App() {
     }
   };
 
+  const latestBrief = plantState?.shift_briefs?.[0] ?? null;
+
+  const handleCopyBrief = async () => {
+    if (!latestBrief) return;
+    try {
+      await navigator.clipboard.writeText(latestBrief.markdown_body);
+      setBriefCopied(true);
+      setTimeout(() => setBriefCopied(false), 1800);
+    } catch {
+      setErrorMsg("Could not copy handover brief to clipboard.");
+    }
+  };
+
+  const handleShareBrief = async () => {
+    if (!latestBrief) return;
+    const shareText = latestBrief.markdown_body;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({
+          title: `Shift Handover Brief (${latestBrief.brief_id})`,
+          text: shareText,
+        });
+        return;
+      } catch {
+        // User cancelled native share sheet
+        return;
+      }
+    }
+    const waUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+    window.open(waUrl, "_blank", "noopener,noreferrer");
+  };
+
+  const handleToggleReadBrief = () => {
+    if (!latestBrief || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (briefSpeaking) {
+      window.speechSynthesis.cancel();
+      setBriefSpeaking(false);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const cleanText = latestBrief.markdown_body.replace(/[#*`_>-]+/g, " ").replace(/\s+/g, " ").trim();
+    const utter = new SpeechSynthesisUtterance(cleanText);
+    utter.lang = uiLang === "hi" || uiLang === "hinglish" ? "en-IN" : uiLang === "ta" ? "ta-IN" : uiLang === "mr" ? "mr-IN" : "en-IN";
+    utter.onend = () => setBriefSpeaking(false);
+    utter.onerror = () => setBriefSpeaking(false);
+    setBriefSpeaking(true);
+    window.speechSynthesis.speak(utter);
+  };
+
+  const activeTechObj = plantState?.technicians.find((t) => t.name === selectedTech) ?? null;
+
+  const techLineFilter = activeTechObj ? activeTechObj.assigned_line.toLowerCase() : "";
+  const techMachines = activeTechObj
+    ? (plantState?.machines ?? []).filter((m) => m.line.toLowerCase().includes(techLineFilter))
+    : plantState?.machines ?? [];
+  const techMachineIds = new Set(techMachines.map((m) => m.machine_id));
+  const techOpenWos = (plantState?.work_orders ?? []).filter(
+    (w) => w.status !== "COMPLETED" && (!activeTechObj || w.assigned_to === activeTechObj.name || techMachineIds.has(w.machine_id))
+  );
+
   const activeAlarmCount =
-    (plantState?.machines.filter((m) => m.status === "ALARM" || m.status === "ESCALATED").length ?? 0) +
-    (plantState?.supervisor_escalations.length ?? 0);
+    techMachines.filter((m) => m.status === "ALARM" || m.status === "ESCALATED").length +
+    techOpenWos.length;
+
+  const handleAskVoiceFromStatus = (prompt: string) => {
+    setMobileTab("voice");
+    sendLiveText(prompt);
+  };
 
   if (viewMode === "mobile") {
     return (
@@ -539,29 +825,106 @@ export default function App() {
             </div>
             <div>
               <div style={{ fontWeight: 800, fontSize: "0.92rem", lineHeight: 1.1 }}>VPedia FloorOps</div>
-              <div className="small-muted" style={{ fontSize: "0.68rem" }}>
-                {health?.gemini_configured ? "Gemini Live" : "API Key Needed"} &bull;{" "}
-                {health?.cmms_mode === "live_rest" ? "Live CMMS" : "Local"}
-              </div>
+              <button
+                type="button"
+                onClick={() => setMobileTab("status")}
+                className="small-muted"
+                style={{
+                  fontSize: "0.7rem",
+                  background: "none",
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  textAlign: "left",
+                }}
+                title="Switch active floor technician"
+              >
+                {activeTechObj
+                  ? `${activeTechObj.name} • ${activeTechObj.assigned_line}`
+                  : "All Plant Lines (Supervisor)"}
+              </button>
             </div>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <select
+              aria-label="UI Language"
+              value={uiLang}
+              onChange={(e) => handleChangeUiLang(e.target.value as UiLang)}
+              style={{ minHeight: 40, padding: "4px 8px", fontSize: "0.75rem", width: "auto" }}
+            >
+              {UI_LANG_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
             <span className={`pill ${connected ? "ok" : ""}`} style={{ padding: "4px 8px", fontSize: "0.7rem" }}>
               {connected ? (micActive ? "LIVE" : "ON") : "OFF"}
             </span>
             <button
               className="btn"
-              style={{ padding: "6px 9px", fontSize: "0.72rem" }}
+              style={{ minHeight: 40, padding: "6px 10px", fontSize: "0.76rem" }}
               onClick={() => setViewMode("dashboard")}
               title="Switch to Large-Screen Dashboard View"
             >
-              <LayoutDashboard size={14} /> Dashboard
+              <LayoutDashboard size={15} />
             </button>
           </div>
         </header>
 
-        {errorMsg && (
+        {reconnecting && (
+          <div
+            className="row-card"
+            style={{
+              borderColor: "rgba(245,158,11,0.65)",
+              background: "rgba(245,158,11,0.14)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "space-between",
+              gap: 8,
+            }}
+          >
+            <span style={{ fontWeight: 600, color: "#fde68a", fontSize: "0.84rem" }}>
+              Connection dropped — Reconnecting ({reconnectAttempt}/4)...
+            </span>
+            <button type="button" className="btn" style={{ minHeight: 38 }} onClick={disconnectSession}>
+              Cancel
+            </button>
+          </div>
+        )}
+
+        {micDenied && (
+          <div
+            className="row-card"
+            style={{
+              borderColor: "rgba(244,63,94,0.65)",
+              background: "rgba(244,63,94,0.14)",
+              display: "flex",
+              flexDirection: "column",
+              gap: 8,
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", gap: 8, fontWeight: 700, color: "#fda4af" }}>
+              <ShieldAlert size={18} /> Microphone Access Needed
+            </div>
+            <div style={{ fontSize: "0.82rem", color: "#fecdd3", lineHeight: 1.45 }}>
+              1. Tap the lock or site-settings icon in your browser bar and set <strong>Microphone</strong> to{" "}
+              <strong>Allow</strong>.
+              <br />
+              2. Tap <strong>Retry Microphone</strong> below (you can still type or snap a photo anytime).
+            </div>
+            <button
+              type="button"
+              className="btn btn-primary mobile-touch-btn"
+              onClick={() => void connectAndStartMic(false)}
+            >
+              <Mic size={16} /> Retry Microphone
+            </button>
+          </div>
+        )}
+
+        {errorMsg && !micDenied && (
           <div
             className="row-card"
             style={{
@@ -588,6 +951,8 @@ export default function App() {
                       ? "interrupted"
                       : agentSpeaking
                       ? "speaking"
+                      : agentThinking
+                      ? "thinking"
                       : micActive
                       ? "listening"
                       : ""
@@ -598,15 +963,19 @@ export default function App() {
                 <div style={{ flex: 1 }}>
                   <div style={{ fontWeight: 700, fontSize: "0.95rem" }}>
                     {interruptedFlash
-                      ? "Barge-In — Pivoting!"
+                      ? s.listeningToYou
                       : agentSpeaking
-                      ? "Agent Speaking (Interrupt Anytime)"
+                      ? s.speakingInterrupt
+                      : agentThinking
+                      ? friendlyToolLabel(activeTool)
                       : micActive
-                      ? "Listening Hands-Free..."
-                      : "Tap Below to Start Voice"}
+                      ? s.listeningHandsFree
+                      : s.tapToStart}
                   </div>
                   <div className="small-muted" style={{ marginTop: 2 }}>
-                    {activeTool ? `Running: ${activeTool}` : `PPE DSP: ${noisyMicFilter ? "ON" : "OFF"} • SNR ${estSnrDb} dB`}
+                    {activeTool
+                      ? friendlyToolLabel(activeTool)
+                      : `${s.noiseFilter}: ${noisyMicFilter ? "ON" : "OFF"}`}
                   </div>
                   <div className="meter-bar" style={{ marginTop: 8 }}>
                     <div className="meter-fill" style={{ width: `${micRms}%` }} />
@@ -614,70 +983,136 @@ export default function App() {
                 </div>
               </div>
 
+              {/* Hands-Free vs Push-to-Talk Mode Switch (for >90 dB impulse noise zones) */}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
+                <button
+                  type="button"
+                  className={`btn ${!pttMode ? "btn-emerald" : ""}`}
+                  style={{ minHeight: 40, justifyContent: "center", fontSize: "0.78rem" }}
+                  onClick={() => togglePttMode(false)}
+                >
+                  Hands-Free
+                </button>
+                <button
+                  type="button"
+                  className={`btn ${pttMode ? "btn-amber" : ""}`}
+                  style={{ minHeight: 40, justifyContent: "center", fontSize: "0.78rem" }}
+                  onClick={() => togglePttMode(true)}
+                >
+                  Push-to-Talk (&gt;90 dB)
+                </button>
+              </div>
+
               {!connected ? (
-                <button className="btn btn-primary hero-mic-btn" onClick={connectAndStartMic}>
-                  <Mic size={20} /> Start Hands-Free Voice
+                <button className="btn btn-primary hero-mic-btn" onClick={() => void connectAndStartMic(false)}>
+                  <Mic size={20} /> {s.startVoice}
                 </button>
               ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                  <button className="btn btn-danger mobile-big-btn" onClick={disconnectSession}>
-                    <MicOff size={18} /> Stop Voice
-                  </button>
-                  <button
-                    className="btn btn-amber mobile-big-btn"
-                    onClick={() => {
-                      const flushMs = playerRef.current?.flush() ?? 0;
-                      setLastFlushMs(flushMs);
-                      setBargeInCount((c) => c + 1);
-                    }}
-                  >
-                    Interrupt / Flush
-                  </button>
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {pttMode && (
+                    <button
+                      type="button"
+                      className={`btn hero-mic-btn ${pttPressed ? "btn-emerald" : "btn-primary"}`}
+                      style={{ minHeight: 68, touchAction: "none", userSelect: "none" }}
+                      onPointerDown={handlePttStart}
+                      onPointerUp={handlePttEnd}
+                      onPointerLeave={handlePttEnd}
+                      onPointerCancel={handlePttEnd}
+                    >
+                      <Mic size={22} /> {pttPressed ? "Release to Send..." : "Hold to Talk"}
+                    </button>
+                  )}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                    <button className="btn btn-danger mobile-big-btn" onClick={disconnectSession}>
+                      <MicOff size={18} /> {s.stopVoice}
+                    </button>
+                    <button
+                      className="btn btn-amber mobile-big-btn"
+                      onClick={() => {
+                        const flushMs = playerRef.current?.flush() ?? 0;
+                        setLastFlushMs(flushMs);
+                        setBargeInCount((c) => c + 1);
+                      }}
+                    >
+                      <VolumeX size={18} /> {s.stopTalking}
+                    </button>
+                  </div>
                 </div>
               )}
 
               {/* Inline Pending Confirmations (immediate glove-friendly tap!) */}
               {pendingActions.length > 0 && (
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {pendingActions.map((pa) => (
-                    <div
-                      key={pa.pending_id}
-                      className="row-card"
-                      style={{
-                        borderColor: "rgba(245,158,11,0.7)",
-                        background: "rgba(245,158,11,0.14)",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: 8,
-                      }}
+                  {pendingActions.length >= 2 && (
+                    <button
+                      className="btn btn-emerald mobile-big-btn"
+                      style={{ width: "100%" }}
+                      onClick={handleConfirmAllPending}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                        <span className="mono" style={{ fontWeight: 700, color: "#fcd34d" }}>
-                          CONFIRM {pa.pending_id}
-                        </span>
-                        <span className="pill warn mono">
-                          <Clock size={11} /> {pa.remaining_sec}s
-                        </span>
+                      <ShieldCheck size={17} /> {s.confirmBtn} All ({pendingActions.length})
+                    </button>
+                  )}
+                  {pendingActions.map((pa) => {
+                    const needsLotoWarning = pa.tool_name === "create_work_order" && !pa.args?.loto_verified;
+                    return (
+                      <div
+                        key={pa.pending_id}
+                        className="row-card"
+                        style={{
+                          borderColor: "rgba(245,158,11,0.7)",
+                          background: "rgba(245,158,11,0.14)",
+                          display: "flex",
+                          flexDirection: "column",
+                          gap: 8,
+                        }}
+                      >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <span className="mono" style={{ fontWeight: 700, color: "#fcd34d" }}>
+                            {s.confirmAction}
+                          </span>
+                          <span className="pill warn mono">
+                            <Clock size={11} /> {pa.remaining_sec}s
+                          </span>
+                        </div>
+                        <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "#fef3c7" }}>
+                          {pa.read_back_summary}
+                        </div>
+                        {needsLotoWarning && (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: 7,
+                              padding: "7px 10px",
+                              borderRadius: 8,
+                              background: "rgba(245,158,11,0.22)",
+                              border: "1px solid rgba(251,191,36,0.65)",
+                              color: "#fde68a",
+                              fontSize: "0.78rem",
+                              fontWeight: 600,
+                            }}
+                          >
+                            <AlertTriangle size={15} color="#fbbf24" style={{ flexShrink: 0 }} />
+                            <span>LOTO Safety: Confirm zero-energy lockout (SOP-LOTO-001) before servicing.</span>
+                          </div>
+                        )}
+                        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                          <button
+                            className="btn btn-emerald mobile-big-btn"
+                            onClick={() => handleConfirmPending(pa.pending_id)}
+                          >
+                            <ShieldCheck size={16} /> {s.confirmBtn}
+                          </button>
+                          <button
+                            className="btn btn-danger mobile-big-btn"
+                            onClick={() => handleCancelPending(pa.pending_id)}
+                          >
+                            <XCircle size={16} /> {s.cancelBtn}
+                          </button>
+                        </div>
                       </div>
-                      <div style={{ fontSize: "0.86rem", fontWeight: 600, color: "#fef3c7" }}>
-                        {pa.read_back_summary}
-                      </div>
-                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                        <button
-                          className="btn btn-emerald mobile-big-btn"
-                          onClick={() => handleConfirmPending(pa.pending_id)}
-                        >
-                          <ShieldCheck size={16} /> Confirm
-                        </button>
-                        <button
-                          className="btn btn-danger mobile-big-btn"
-                          onClick={() => handleCancelPending(pa.pending_id)}
-                        >
-                          <XCircle size={16} /> Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </section>
@@ -685,12 +1120,22 @@ export default function App() {
             {/* Live Transcript & Quick Input */}
             <section className="card">
               <div className="card-header">
-                <h2 className="card-title">Live Conversation &amp; Agent Activity</h2>
-                {citations.length > 0 && <span className="pill info mono">{citations.length} cited</span>}
+                <h2 className="card-title">{s.conversationTitle}</h2>
+                {citations.length > 0 && (
+                  <button
+                    type="button"
+                    className="pill info"
+                    style={{ cursor: "pointer", minHeight: 34, padding: "4px 10px" }}
+                    onClick={() => setMobileTab("actions")}
+                    title="View cited manuals & past tickets"
+                  >
+                    {citations.length} {s.manualsCount} &rarr;
+                  </button>
+                )}
               </div>
 
-              <div className="transcript-box" style={{ maxHeight: 260 }}>
-                {transcripts.length === 0 ? (
+              <div className="mobile-transcript-box">
+                {transcripts.length === 0 && !agentThinking ? (
                   <div className="small-muted">
                     Speak in Hinglish, Hindi, Marathi, Tanglish, or English—or tap a quick prompt below.
                   </div>
@@ -701,9 +1146,44 @@ export default function App() {
                         {t.role === "user" ? "You" : t.role === "assistant" ? "VPedia FloorOps" : "Activity"} &bull;{" "}
                         {t.timestamp}
                       </div>
-                      <div>{t.text}</div>
+                      <div style={{ whiteSpace: "pre-line" }}>{t.text}</div>
+                      {t.sourceChips && t.sourceChips.length > 0 && (
+                        <div className="chips" style={{ marginTop: 8 }}>
+                          {t.sourceChips.map((docId) => (
+                            <button
+                              type="button"
+                              key={docId}
+                              className="pill info mono"
+                              style={{ fontSize: "0.7rem", padding: "4px 9px", cursor: "pointer" }}
+                              onClick={() => setMobileTab("actions")}
+                            >
+                              {docId}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      {t.showStartVoiceCta && !connected && (
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          style={{ marginTop: 10, width: "100%", minHeight: 48, justifyContent: "center" }}
+                          onClick={() => void connectAndStartMic(false)}
+                        >
+                          <Mic size={16} /> {s.startVoiceCta}
+                        </button>
+                      )}
                     </div>
                   ))
+                )}
+                {agentThinking && (
+                  <div className="thinking-bubble" role="status" aria-live="polite">
+                    <span className="thinking-dots">
+                      <span />
+                      <span />
+                      <span />
+                    </span>
+                    <span>{friendlyToolLabel(activeTool)}</span>
+                  </div>
                 )}
                 <div ref={transcriptEndRef} />
               </div>
@@ -713,7 +1193,7 @@ export default function App() {
                   e.preventDefault();
                   sendLiveText(textInput);
                 }}
-                style={{ display: "flex", gap: 6 }}
+                style={{ display: "flex", gap: 8, alignItems: "stretch" }}
               >
                 <input
                   ref={fileInputRef}
@@ -726,18 +1206,30 @@ export default function App() {
                     e.target.value = "";
                   }}
                 />
-                <button type="button" className="btn" onClick={() => fileInputRef.current?.click()}>
-                  <Camera size={16} />
+                <button
+                  type="button"
+                  className="btn mobile-touch-btn"
+                  aria-label="Snap fault photo"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Camera size={18} />
+                  <span>{s.snapBtn}</span>
                 </button>
                 <input
                   type="text"
+                  className="mobile-input"
                   value={textInput}
                   onChange={(e) => setTextInput(e.target.value)}
-                  placeholder="Type or snap fault photo..."
-                  style={{ flex: 1 }}
+                  placeholder={s.inputPlaceholder}
+                  style={{ flex: 1, minWidth: 0 }}
                 />
-                <button type="submit" className="btn btn-primary">
-                  <Send size={15} />
+                <button
+                  type="submit"
+                  className="btn btn-primary mobile-touch-btn"
+                  aria-label="Send message"
+                >
+                  <Send size={17} />
+                  <span>{s.sendBtn}</span>
                 </button>
               </form>
 
@@ -749,9 +1241,13 @@ export default function App() {
                     style={{ width: 56, height: 42, objectFit: "cover", borderRadius: 6 }}
                   />
                   <span className="small-muted" style={{ flex: 1 }}>
-                    Snapshot {connected ? "sent to Gemini Live" : "staged"}
+                    Snapshot {connected ? "sent to FloorOps" : "ready to send"}
                   </span>
-                  <button className="btn" style={{ padding: "4px 8px" }} onClick={() => setSnapshotPreview(null)}>
+                  <button
+                    className="btn mobile-touch-btn"
+                    style={{ minHeight: 44 }}
+                    onClick={() => setSnapshotPreview(null)}
+                  >
                     Clear
                   </button>
                 </div>
@@ -759,7 +1255,7 @@ export default function App() {
 
               <div className="chips">
                 {SAMPLE_PROMPTS.slice(0, 5).map((p) => (
-                  <button key={p.label} className="chip-btn" onClick={() => sendLiveText(p.text)}>
+                  <button key={p.label} className="mobile-chip-btn" onClick={() => sendLiveText(p.text)}>
                     {p.label}
                   </button>
                 ))}
@@ -771,32 +1267,70 @@ export default function App() {
         {mobileTab === "actions" && (
           <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
             <CitationPanel
+              mode="worker"
+              strings={s}
               understanding={understanding}
               sources={citations}
               ragMs={lastRagMs}
               actions={actions}
               pendingActions={pendingActions}
               onConfirmPending={handleConfirmPending}
+              onConfirmAllPending={handleConfirmAllPending}
               onCancelPending={handleCancelPending}
             />
             <section className="card">
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <strong>Shift Handover &amp; Demo Controls</strong>
-                <div style={{ display: "flex", gap: 6 }}>
-                  <button className="btn btn-emerald" onClick={handleGenerateHandover}>
-                    Handover Brief
-                  </button>
-                  <button className="btn" onClick={handleResetDemo}>
-                    <RotateCcw size={13} /> Reset
-                  </button>
-                </div>
+              <div className="card-header">
+                <h2 className="card-title">{s.shiftHandover}</h2>
+                {latestBrief && <span className="pill ok mono">{latestBrief.brief_id}</span>}
               </div>
+              <button className="btn btn-emerald mobile-big-btn" style={{ width: "100%" }} onClick={handleGenerateHandover}>
+                {s.createHandoverBtn}
+              </button>
+              {latestBrief && (
+                <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+                  <div
+                    className="row-card"
+                    style={{
+                      background: "#09111f",
+                      whiteSpace: "pre-wrap",
+                      fontSize: "0.82rem",
+                      lineHeight: 1.5,
+                      color: "#e2e8f0",
+                    }}
+                  >
+                    {latestBrief.markdown_body}
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+                    <button type="button" className="btn mobile-touch-btn" onClick={handleCopyBrief}>
+                      <Copy size={16} />
+                      <span>{briefCopied ? "Copied ✓" : "Copy"}</span>
+                    </button>
+                    <button type="button" className="btn btn-primary mobile-touch-btn" onClick={handleShareBrief}>
+                      <Share2 size={16} />
+                      <span>Share</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`btn mobile-touch-btn ${briefSpeaking ? "btn-amber" : ""}`}
+                      onClick={handleToggleReadBrief}
+                    >
+                      {briefSpeaking ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                      <span>{briefSpeaking ? "Stop" : "Read"}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </section>
           </div>
         )}
 
         {mobileTab === "status" && (
-          <MyStatusPanel state={plantState} selectedTech={selectedTech} onSelectTech={setSelectedTech} />
+          <MyStatusPanel
+            state={plantState}
+            selectedTech={selectedTech}
+            onSelectTech={setSelectedTech}
+            onAskVoice={handleAskVoiceFromStatus}
+          />
         )}
 
         {mobileTab === "test_device" && (
@@ -816,14 +1350,14 @@ export default function App() {
             onClick={() => setMobileTab("voice")}
           >
             <Mic size={20} />
-            <span>Voice</span>
+            <span>{s.tabVoice}</span>
           </button>
           <button
             className={`mobile-tab-btn ${mobileTab === "actions" ? "active" : ""}`}
             onClick={() => setMobileTab("actions")}
           >
             <ClipboardCheck size={20} />
-            <span>Actions</span>
+            <span>{s.tabActions}</span>
             {pendingActions.length > 0 && <span className="nav-badge">{pendingActions.length}</span>}
           </button>
           <button
@@ -831,7 +1365,7 @@ export default function App() {
             onClick={() => setMobileTab("status")}
           >
             <Activity size={20} />
-            <span>My Status</span>
+            <span>{s.tabStatus}</span>
             {activeAlarmCount > 0 && <span className="nav-badge err">{activeAlarmCount}</span>}
           </button>
           <button
@@ -839,7 +1373,7 @@ export default function App() {
             onClick={() => setMobileTab("test_device")}
           >
             <Waves size={20} />
-            <span>Test Device</span>
+            <span>{s.tabTestDevice}</span>
           </button>
         </nav>
       </div>
@@ -948,6 +1482,8 @@ export default function App() {
                   ? "interrupted"
                   : agentSpeaking
                   ? "speaking"
+                  : agentThinking
+                  ? "thinking"
                   : micActive
                   ? "listening"
                   : ""
@@ -962,6 +1498,8 @@ export default function App() {
                     ? "Barge-In Detected — Pivoting!"
                     : agentSpeaking
                     ? "VPedia FloorOps Speaking (Interrupt Anytime)"
+                    : agentThinking
+                    ? friendlyToolLabel(activeTool)
                     : micActive
                     ? "Listening on Shop Floor..."
                     : "Start Live Voice Session"}
@@ -977,7 +1515,7 @@ export default function App() {
               </div>
               <div style={{ display: "flex", gap: 8, marginTop: 10, flexWrap: "wrap" }}>
                 {!connected ? (
-                  <button className="btn btn-primary" onClick={connectAndStartMic}>
+                  <button className="btn btn-primary" onClick={() => void connectAndStartMic(false)}>
                     <Mic size={15} /> Connect &amp; Start Mic
                   </button>
                 ) : (
@@ -1002,7 +1540,7 @@ export default function App() {
           </div>
 
           <div className="transcript-box">
-            {transcripts.length === 0 ? (
+            {transcripts.length === 0 && !agentThinking ? (
               <div className="small-muted">
                 Start the mic and speak in Hinglish, Hindi, Tanglish, or English—or click a test prompt below to stream a turn.
               </div>
@@ -1013,9 +1551,38 @@ export default function App() {
                     {t.role === "user" ? "Technician" : t.role === "assistant" ? "VPedia FloorOps" : "System"} &bull;{" "}
                     {t.timestamp}
                   </div>
-                  <div>{t.text}</div>
+                  <div style={{ whiteSpace: "pre-line" }}>{t.text}</div>
+                  {t.sourceChips && t.sourceChips.length > 0 && (
+                    <div className="chips" style={{ marginTop: 6 }}>
+                      {t.sourceChips.map((docId) => (
+                        <span key={docId} className="pill info mono" style={{ fontSize: "0.68rem", padding: "2px 7px" }}>
+                          {docId}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {t.showStartVoiceCta && !connected && (
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      style={{ marginTop: 8 }}
+                      onClick={() => void connectAndStartMic(false)}
+                    >
+                      <Mic size={14} /> Start Voice for Spoken Steps &amp; Actions
+                    </button>
+                  )}
                 </div>
               ))
+            )}
+            {agentThinking && (
+              <div className="thinking-bubble" role="status" aria-live="polite">
+                <span className="thinking-dots">
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span>{friendlyToolLabel(activeTool)}</span>
+              </div>
             )}
             <div ref={transcriptEndRef} />
           </div>
@@ -1052,8 +1619,8 @@ export default function App() {
               onChange={(e) => setTextInput(e.target.value)}
               placeholder={
                 connected
-                  ? "Send text / Hinglish turn into active Gemini Live session..."
-                  : "Test Cross-Lingual RAG locally (or connect Mic for Live Gemini)..."
+                  ? "Type a Hinglish or English question into the live session..."
+                  : "Ask a machine question (searches SOPs immediately) or start Voice..."
               }
               style={{ flex: 1 }}
             />

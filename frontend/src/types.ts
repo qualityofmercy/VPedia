@@ -180,6 +180,8 @@ export interface TranscriptItem {
   role: "user" | "assistant" | "system";
   text: string;
   timestamp: string;
+  sourceChips?: string[];
+  showStartVoiceCta?: boolean;
 }
 
 export interface VerificationReceipt {
